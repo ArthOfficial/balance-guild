@@ -1,7 +1,16 @@
 export const assetTypes = {
   'site.css': 'text/css; charset=utf-8',
   'site.js': 'text/javascript; charset=utf-8',
-  'crest.svg': 'image/svg+xml'
+  'guild-icon.png': 'image/png',
+  'guild-logo.png': 'image/png',
+  'night-shore.png': 'image/png',
+  'mode-duels.png': 'image/png',
+  'mode-manhunt.png': 'image/png',
+  'mode-ffa.png': 'image/png',
+  'mode-crystal.png': 'image/png',
+  'minecraftia.woff': 'font/woff',
+  'pixelify-sans.ttf': 'font/ttf',
+  'pixelify-OFL.txt': 'text/plain; charset=utf-8'
 };
 
 export function assetResponse(bytes, type, head) {

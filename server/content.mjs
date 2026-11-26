@@ -21,10 +21,10 @@ export const canAssign = (actor, target, next) => can(actor, 'team') &&
   [target, next].every(role => roles[role] && roles[role].rank < roles[actor].rank);
 
 export const gameModes = [
-  { name: 'Duels', description: 'Practice kits and sharpen your mechanics in one-on-one fights.', icon: 'swords', tone: 'violet' },
-  { name: 'Manhunt', description: 'Track down the runner or outplay the hunters and escape.', icon: 'target', tone: 'neutral' },
-  { name: 'FFA', description: 'Jump into free-for-all combat and practice against multiple players.', icon: 'users', tone: 'blue' },
-  { name: 'Crystal PvP', description: 'Work on crystal placement, positioning, and timing under pressure.', icon: 'crystal', tone: 'violet' }
+  { name: 'Duels', description: 'Practice kits and sharpen your mechanics in one-on-one fights.', sprite: 'duels', tone: 'violet' },
+  { name: 'Manhunt', description: 'Track down the runner or outplay the hunters and escape.', sprite: 'manhunt', tone: 'blue' },
+  { name: 'FFA', description: 'Jump into free-for-all combat and practice against multiple players.', sprite: 'ffa', tone: 'green' },
+  { name: 'Crystal PvP', description: 'Work on crystal placement, positioning, and timing under pressure.', sprite: 'crystal', tone: 'violet' }
 ];
 
 export const staffTeams = [

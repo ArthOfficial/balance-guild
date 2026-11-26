@@ -3,7 +3,7 @@ import { accountPage, authLink, forum, home, layout, messagePage, newTopic, pane
 import { minecraftStatus } from './status.mjs';
 
 const titles = { '/status': 'Status', '/rules': 'Rules', '/staff': 'Staff' };
-const redirects = { '/about': '/', '/progress': '/status', '/standing': '/rules', '/members': '/forum', '/recruitment': '/staff', '/apply': '/#connect-title' };
+const redirects = { '/about': '/', '/progress': '/status', '/standing': '/rules', '/members': '/forum', '/recruitment': '/staff', '/apply': '/#server-address' };
 const oneWeek = 7 * 24 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
 const hex = (bytes) => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');

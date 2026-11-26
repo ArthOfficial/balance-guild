@@ -4,8 +4,6 @@ const shapes = {
   crest: '<path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/><path d="M8 8h6l2 2-2 2H8m0-4v8h6l2-2-2-2"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   swords: '<path d="m3 3 4 .5 12.5 12.5-3 3L4 7l-1-4Zm18 0-4 .5-4.2 4.2m-2.6 2.6L4.5 16l3 3 4.1-4.1M3 21l4-4m10 0 4 4m-6.5-5.5 4 4m-13 0 4-4"/>',
-  target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
-  crystal: '<path d="m12 2 7 7-2 9-5 4-5-4-2-9 7-7Zm0 0 2 7-2 13m-7-13h14"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01m3-9h6m-6 9h6"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M15 3.2a4 4 0 0 1 0 7.6"/><circle cx="9" cy="7" r="4"/>',
@@ -23,7 +21,7 @@ export const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, char
 })[char]);
 const e = escapeHtml;
 const icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
-const brand = () => `<a class="brand" href="/" aria-label="Balance Guild home"><span class="brand-mark">${icon('crest', 23)}</span><strong>Balance<span> Guild</span></strong></a>`;
+const brand = () => `<a class="brand" href="/" aria-label="Balance Guild home"><img class="brand-mark" src="/assets/guild-icon.png" width="64" height="64" alt=""><strong>Balance<span> Guild</span></strong></a>`;
 const button = (label, href, kind = 'primary', glyph) => `<a class="button ${kind}" href="${e(href)}"${href.startsWith('https://') ? ' target="_blank" rel="noopener"' : href.startsWith('/signin-with-chatgpt') ? ' target="_top"' : ''}>${glyph ? icon(glyph, 18) : ''}${e(label)}</a>`;
 const copyButton = (label = 'Copy server IP', kind = 'primary') => `<button class="button ${kind}" type="button" data-copy-address="${serverAddress}">${icon('copy', 18)}<span>${label}</span></button>`;
 const submit = (label, kind = 'primary') => `<button class="button ${kind}" type="submit">${e(label)}</button>`;
@@ -45,7 +43,8 @@ export function layout({ path, title, body, user, hosted, error, notice, auth = 
   <meta name="theme-color" content="#000000"><meta name="description" content="Balance Guild is a Minecraft PvP practice server for Duels, Manhunt, FFA, and Crystal PvP.">
   ${auth ? '<meta name="robots" content="noindex, nofollow">' : ''}
   <title>${e(title === 'Home' ? 'Balance Guild | Minecraft PvP Practice' : `${title} | Balance Guild`)}</title>
-  <link rel="icon" href="/assets/crest.svg?v=2" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v=2">
+  <link rel="icon" href="/assets/guild-icon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/assets/site.css?v=3">
+  ${path === '/' ? '<link rel="preload" href="/assets/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/assets/night-shore.png" as="image">' : ''}
   <script src="/assets/site.js?v=2" defer></script></head><body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"><div class="wrap top-inner">${brand()}
@@ -65,25 +64,26 @@ function statusLabel(state) {
 }
 
 export function home(status) {
-  return `<section class="wrap hero">
-    <div class="hero-content">
-      <h1>Balance Guild</h1>
-      <p class="hero-subtitle">Minecraft PvP practice</p>
-      <p class="hero-description">Sharpen your mechanics, try new kits, and practice against other players.</p>
-      <div class="actions">${button('Game modes', '#modes-title', 'outline', 'swords')}${button('Join Discord', discord, 'outline', 'discord')}</div>
+  return `<section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-brand"><img src="/assets/guild-logo.png" width="416" height="416" alt="" fetchpriority="high"></div>
+      <div class="hero-content">
+        <h1>Balance <span>Guild</span></h1>
+        <p class="hero-subtitle">Minecraft PvP practice</p>
+        <p class="hero-description">Pick a kit, queue for a fight, and sharpen your mechanics.</p>
+        <section class="connect-card" aria-label="Join the Minecraft server" data-connection data-copy-group>
+          <div class="connect-foot"><span>Minecraft Java Edition</span><span class="connection-label" data-probe-state role="status">Checking connection…</span></div>
+          <div class="address"><code id="server-address">${serverAddress}</code>${copyButton('Copy IP')}</div>
+          <span class="copy-feedback" data-copy-feedback role="status"></span>
+        </section>
+        <div class="actions hero-actions">${button('Join Discord', discord, 'outline', 'discord')}${button('Server status', '/status', 'outline', 'pulse')}</div>
+      </div>
     </div>
-    <section class="connect-card" aria-labelledby="connect-title" data-connection data-copy-group>
-      <div class="connect-head"><span class="connect-mark">${icon('server', 23)}</span><div><h2 id="connect-title">Join the server</h2><p>Minecraft Java Edition</p></div><span class="block-mark" aria-hidden="true"></span></div>
-      <div class="address"><code id="server-address">${serverAddress}</code>${copyButton('Copy IP')}</div>
-      <p class="connect-help">In Minecraft, go to Multiplayer and select Add Server.</p>
-      <span class="copy-feedback" data-copy-feedback role="status"></span>
-      <div class="connect-foot"><span class="connection-label" data-probe-state role="status">Checking connection…</span><a href="/status">Server status</a></div>
-    </section>
   </section>
   <div class="wrap hub">
     <section class="community" aria-labelledby="modes-title">
       <div class="section-head"><h2 id="modes-title">Game modes</h2><p>Pick the fight you want to practice.</p></div>
-      <div class="mode-list">${gameModes.map(({icon: glyph, name, description, tone}) => `<article class="mode"><span class="mode-icon tone-${tone}">${icon(glyph, 24)}</span><div><h3>${name}</h3><p>${description}</p></div></article>`).join('')}</div>
+      <div class="mode-list">${gameModes.map(({sprite, name, description, tone}) => `<article class="mode tone-${tone}"><span class="mode-icon"><img src="/assets/mode-${sprite}.png" width="16" height="16" alt=""></span><div><h3>${name}</h3><p>${description}</p></div></article>`).join('')}</div>
     </section>
     <div class="server-strip"><div>${icon('pulse', 18)}<span>Built for consistent TPS during fights</span></div>${status && status.state !== 'unknown' ? `<a class="staff-update" href="/status">Staff update ${statusLabel(status.state)}</a>` : ''}</div>
   </div>`;

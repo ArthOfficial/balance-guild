@@ -24,4 +24,4 @@ The public Java ping can report reachability and player count. TPS is a server p
 
 ## Brand Commitments
 
-Use Balance Guild as the website name. Keep the visual direction simple and professional, with Minecraft-inspired block geometry, pure black and purple, and small light-blue or light-green accents. Use code-native graphics.
+Use Balance Guild as the website name and the supplied tree logo as its visual mark. Keep the visual direction simple and professional, with Minecraft-inspired pixel art and block geometry, pure black and purple, and small light-blue or light-green accents.
