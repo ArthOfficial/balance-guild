@@ -15,3 +15,40 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+document.querySelectorAll('[data-copy-address]').forEach(button => {
+  const label = button.querySelector('span');
+  const initial = label.textContent;
+  const feedback = button.closest('[data-copy-group]').querySelector('[data-copy-feedback]');
+  let timer;
+  button.addEventListener('click', async () => {
+    clearTimeout(timer);
+    const address = button.dataset.copyAddress;
+    try {
+      await navigator.clipboard.writeText(address);
+      label.textContent = 'Copied!';
+      feedback.textContent = 'Server IP copied.';
+    } catch {
+      feedback.textContent = `Copy manually: ${address}`;
+    }
+    timer = setTimeout(() => {
+      label.textContent = initial;
+      feedback.textContent = '';
+    }, 3500);
+  });
+});
+
+const connection = document.querySelector('[data-connection]');
+if (connection) {
+  const state = connection.querySelector('[data-probe-state]');
+  const players = connection.querySelector('[data-probe-players]');
+  const labels = { online: 'Online', 'no-response': 'No public response', unavailable: 'Check unavailable' };
+  fetch('/api/status').then(response => {
+    if (!response.ok) throw new Error('Connection check failed');
+    return response.json();
+  }).then(data => {
+    const count = Number.isInteger(data.players) ? data.players.toLocaleString() : null;
+    state.textContent = !players && data.state === 'online' && count !== null ? `${count} online` : labels[data.state] ?? labels.unavailable;
+    state.classList.toggle('online', data.state === 'online');
+    if (players) players.textContent = count ?? '—';
+  }).catch(() => { state.textContent = labels.unavailable; });
+}

@@ -1,8 +1,9 @@
 import { can, canAssign, capabilities, categories, roles, statuses } from './content.mjs';
 import { accountPage, authLink, forum, home, layout, messagePage, newTopic, panel, publicView, signIn, topicView, vote } from './views.mjs';
+import { minecraftStatus } from './status.mjs';
 
-const mainPaths = new Set(['/status', '/rules', '/staff', '/about', '/progress', '/standing', '/members', '/recruitment', '/apply']);
-const titles = { status: 'Status', rules: 'Rules', staff: 'Staff', about: 'About', progress: 'Raid progress', standing: 'Standing', members: 'Members', recruitment: 'Recruitment', apply: 'Apply' };
+const titles = { '/status': 'Status', '/rules': 'Rules', '/staff': 'Staff' };
+const redirects = { '/about': '/', '/progress': '/status', '/standing': '/rules', '/members': '/forum', '/recruitment': '/staff', '/apply': '/#connect-title' };
 const oneWeek = 7 * 24 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
 const hex = (bytes) => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -247,6 +248,11 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
   const hosted = mode === 'hosted';
   const safe = request.method === 'GET' || request.method === 'HEAD';
   if (safe && path.startsWith('/assets/')) return asset(path, request.method === 'HEAD');
+  if (safe && Object.hasOwn(redirects, path)) return redirect(redirects[path], undefined, 302);
+  if (safe && path === '/api/status') {
+    const result = request.method === 'HEAD' ? null : JSON.stringify(await minecraftStatus());
+    return response(result, 'application/json; charset=utf-8');
+  }
   let user = null;
   let submittedFields;
   const render = (title, body, status = 200, error) => response(request.method === 'HEAD' ? null : layout({
@@ -317,12 +323,13 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
       return render(path === '/register' ? 'Create account' : 'Sign in', signIn(path === '/register', next));
     }
     if (account) return render('Profile', accountPage(user));
-    if (path === '/' || mainPaths.has(path)) {
+    if (path === '/' || Object.hasOwn(titles, path)) {
       const status = path === '/' || path === '/status' ? await db.get('SELECT * FROM service_status WHERE id = 1') : null;
-      return render(path === '/' ? 'Home' : titles[path.slice(1)], path === '/' ? home(status) : publicView(path, status));
+      return render(path === '/' ? 'Home' : titles[path], path === '/' ? home(status) : publicView(path, status));
     }
     if (path === '/forum') {
-      const filter = url.searchParams.get('category');
+      const requested = url.searchParams.get('category');
+      const filter = requested === 'raids' ? 'pvp' : requested;
       const category = categories.some(item => item.id === filter) ? filter : null;
       return render('Forum', forum(user, await getTopics(db, category), category, hosted));
     }
@@ -353,7 +360,7 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
       const title = error.status === 404 ? 'Page unavailable' : error.status === 403 ? 'Access restricted' : 'Couldn’t complete that action';
       return render(title, messagePage(title, error.message, user && user.role !== 'member' ? '/panel' : '/'), error.status);
     }
-    console.error('Balance Restored request failed:', error);
+    console.error('Balance Guild request failed:', error);
     return render('Temporarily unavailable', messagePage('Temporarily unavailable', 'The guild website couldn’t load this page. Please try again soon.'), 500);
   }
 }

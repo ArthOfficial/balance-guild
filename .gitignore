@@ -6,3 +6,8 @@ dist/
 .openai/local/
 .sites-checkout/
 outputs/
+/INSPIRATION/
+/.agents/
+/skills-lock.json
+/.impeccable/config.local.json
+/.impeccable/review/
