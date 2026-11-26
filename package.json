@@ -1,0 +1,12 @@
+{
+  "name": "balance-restored",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "dev": "node server/local.mjs",
+    "start": "node server/local.mjs",
+    "build": "node scripts/build.mjs",
+    "owner": "node server/local.mjs --create-owner"
+  }
+}
