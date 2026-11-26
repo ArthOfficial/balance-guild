@@ -1,5 +1,5 @@
 import { can, canAssign, capabilities, categories, roles, statuses } from './content.mjs';
-import { authLink, forum, home, layout, messagePage, newTopic, panel, publicView, signIn, topicView, vote } from './views.mjs';
+import { accountPage, authLink, forum, home, layout, messagePage, newTopic, panel, publicView, signIn, topicView, vote } from './views.mjs';
 
 const mainPaths = new Set(['/status', '/rules', '/staff', '/about', '/progress', '/standing', '/members', '/recruitment', '/apply']);
 const titles = { status: 'Status', rules: 'Rules', staff: 'Staff', about: 'About', progress: 'Raid progress', standing: 'Standing', members: 'Members', recruitment: 'Recruitment', apply: 'Apply' };
@@ -17,7 +17,8 @@ const reports = {
   'status-updated': 'The public Status page has been updated.',
   'topic-updated': 'Forum moderation change saved.',
   'poll-published': 'The poll is open on the Vote page.',
-  'poll-closed': 'The poll is closed and its results are public.'
+  'poll-closed': 'The poll is closed and its results are public.',
+  'profile-updated': 'Your guild display name has been saved.'
 };
 
 class RequestError extends Error {
@@ -78,16 +79,10 @@ async function who(request, db, mode, ownerEmail) {
     if (known) {
       await db.run("UPDATE users SET role = 'owner' WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users WHERE role = 'owner')", accountId);
     } else {
-      const rawName = request.headers.get('oai-authenticated-user-full-name') ?? 'Guild member';
-      let name = rawName;
-      if (request.headers.get('oai-authenticated-user-full-name-encoding') === 'percent-encoded-utf-8') {
-        try { name = decodeURIComponent(rawName); } catch { name = 'Guild member'; }
-      }
-      const handle = name.replace(/\p{C}/gu, '').trim().slice(0, 48) || 'Guild member';
       const suffix = (await hash(identity)).slice(0, 10);
       await db.run(`INSERT INTO users (id, username, role, created)
         VALUES (?, ?, CASE WHEN ? = 1 AND NOT EXISTS (SELECT 1 FROM users WHERE role = 'owner') THEN 'owner' ELSE 'member' END, ?)
-        ON CONFLICT(id) DO NOTHING`, accountId, `${handle} · ${suffix}`, Number(isOwner), Date.now());
+        ON CONFLICT(id) DO NOTHING`, accountId, `Guild member · ${suffix}`, Number(isOwner), Date.now());
     }
     return db.get('SELECT id, username, role FROM users WHERE id = ?', accountId);
   }
@@ -256,16 +251,17 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
   let submittedFields;
   const render = (title, body, status = 200, error) => response(request.method === 'HEAD' ? null : layout({
     path, title, body, user, hosted, error,
-    notice: path.startsWith('/panel/') && Object.hasOwn(reports, url.searchParams.get('saved')) ? reports[url.searchParams.get('saved')] : null,
-    auth: path.startsWith('/panel') || path === '/login' || path === '/register'
+    notice: (path.startsWith('/panel/') || path === '/account') && Object.hasOwn(reports, url.searchParams.get('saved')) ? reports[url.searchParams.get('saved')] : null,
+    auth: path.startsWith('/panel') || ['/account', '/login', '/register'].includes(path)
   }), 'text/html; charset=utf-8', status);
   try {
     if (!safe && request.method !== 'POST') throw new RequestError('That action is unavailable.', 405);
     user = await who(request, db, mode, ownerEmail);
     const isSignIn = ['/login', '/register'].includes(path);
     const staff = path === '/panel' || path.startsWith('/panel/');
+    const account = hosted && path === '/account';
     const switchToAuth = () => redirect(authLink(nextPath(path), hosted), undefined, 302);
-    if (staff && !user) return switchToAuth();
+    if ((staff || account) && !user) return switchToAuth();
     if (staff && user.role === 'member') throw new RequestError('Your account doesn’t have a staff role yet.', 403);
     const topicId = path.startsWith('/forum/') ? path.slice(7) : '';
     const isTopic = uuid.test(topicId);
@@ -279,6 +275,13 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
       }
       if (!user) throw new RequestError('Sign in to continue.', 401);
       if (staff) return await staffAction(db, path, user, fields);
+      if (account) {
+        const name = field(fields, 'display-name', 28, 3);
+        if (!/^[\p{L}\p{N} _-]+$/u.test(name)) throw new RequestError('Use letters, numbers, spaces, underscores, or hyphens.');
+        const updated = await db.get('UPDATE OR IGNORE users SET username = ? WHERE id = ? RETURNING id', name, user.id);
+        if (!updated) throw new RequestError('That display name is already in use.', 409);
+        return redirect('/account?saved=profile-updated');
+      }
       if (path === '/forum/new') {
         const category = field(fields, 'category', 20);
         if (!categories.some(item => item.id === category)) throw new RequestError('Choose a forum category.');
@@ -313,6 +316,7 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
       if (hosted) return redirect(authLink(next, true), undefined, 302);
       return render(path === '/register' ? 'Create account' : 'Sign in', signIn(path === '/register', next));
     }
+    if (account) return render('Profile', accountPage(user));
     if (path === '/' || mainPaths.has(path)) {
       const status = path === '/' || path === '/status' ? await db.get('SELECT * FROM service_status WHERE id = 1') : null;
       return render(path === '/' ? 'Home' : titles[path.slice(1)], path === '/' ? home(status) : publicView(path, status));
@@ -345,6 +349,7 @@ export async function handle(request, { db, asset, mode = 'local', client = 'loc
         return render(signup ? 'Create account' : 'Sign in', signIn(signup, next), error.status, error.message);
       }
       if (!safe && path === '/forum/new' && user) return render('New topic', newTopic(), error.status, error.message);
+      if (hosted && path === '/account' && user) return render('Profile', accountPage(user), error.status, error.message);
       const title = error.status === 404 ? 'Page unavailable' : error.status === 403 ? 'Access restricted' : 'Couldn’t complete that action';
       return render(title, messagePage(title, error.message, user && user.role !== 'member' ? '/panel' : '/'), error.status);
     }

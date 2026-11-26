@@ -52,7 +52,7 @@ export function layout({ path, title, body, user, hosted, error, notice, auth = 
   </div></header>
   <main id="main" tabindex="-1">${error ? `<div class="wrap flash error" role="alert">${e(error)}</div>` : ''}${notice ? `<div class="wrap flash" role="status">${e(notice)}</div>` : ''}${body}</main>
   <footer class="footer"><div class="wrap footer-main">${brand()}<nav aria-label="Guild resources"><a href="/about">About</a><a href="/progress">Raid progress</a><a href="/standing">Standing</a><a href="/recruitment">Recruitment</a><a href="/members">Members</a></nav><a class="footer-discord" href="${discord}" target="_blank" rel="noopener">${icon('discord')} Discord</a></div>
-  <div class="wrap footer-bottom"><span>Balance Restored · Alliance raiding guild</span>${user ? `<span class="account">${e(user.username)} ${hosted ? '<a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
+  <div class="wrap footer-bottom"><span>Balance Restored · Alliance raiding guild</span>${user ? `<span class="account">${hosted ? '<a href="/account">Profile</a><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : e(user.username) + form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
   </body></html>`;
 }
 
@@ -125,6 +125,10 @@ export function authLink(next, hosted) {
 
 export function newTopic() {
   return page('GUILD FORUM', 'New topic', 'Choose a category and invite the guild into the conversation.', `<section class="card article">${form('/forum/new', `${select('Category', 'category', categories.map(({id, title}) => [id, title]))}${textBox('Title', 'title', 100)}${longBox('Message', 'body', 5000)}<div class="actions">${submit('Post topic')}${button('Cancel', '/forum', 'outline')}</div>`, 'form-stack')}</section>`, 'forum');
+}
+
+export function accountPage(user) {
+  return page('YOUR ACCOUNT', 'Guild profile', 'Choose the name members will see on your forum posts.', `<section class="card auth-card"><p class="muted">Current display name: ${e(user.username)}</p>${form('/account', textBox('Display name', 'display-name', 28, 'Your guild or character name', user.username.startsWith('Guild member · ') ? '' : user.username) + submit('Save profile'), 'form-stack spaced')}</section>`, 'users');
 }
 
 export function topicView(topic, replies, user, hosted) {

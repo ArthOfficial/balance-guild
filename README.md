@@ -28,7 +28,7 @@ node server/local.mjs --create-owner
 Remove-Item Env:BG_OWNER_PASSWORD
 ```
 
-Sign in at `/panel`. Other local accounts can register from the forum sign-in page. The hosted version uses Sites sign-in and D1. `BG_OWNER_EMAIL` is a hosted secret and identifies the initial owner. Website accounts and staff roles are independent of the guild's Discord roles.
+Sign in at `/panel`. Other local accounts can register from the forum sign-in page. The hosted version uses Sites sign-in and D1. `BG_OWNER_EMAIL` is a hosted secret and identifies the initial owner. Hosted accounts receive a generated display name that they can change under Profile. Website accounts and staff roles are independent of the guild's Discord roles.
 
 ## Staff tools
 
