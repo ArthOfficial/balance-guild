@@ -18,7 +18,9 @@ function database(binding) {
 function asset(path, head) {
   const name = path.slice('/assets/'.length);
   if (!Object.hasOwn(encodedAssets, name)) return assetResponse(null, null, head);
-  const bytes = Uint8Array.from(atob(encodedAssets[name]), character => character.charCodeAt(0));
+  const decoded = atob(encodedAssets[name]);
+  const bytes = new Uint8Array(decoded.length);
+  for (let index = 0; index < decoded.length; index++) bytes[index] = decoded.charCodeAt(index);
   return assetResponse(bytes, assetTypes[name], head);
 }
 

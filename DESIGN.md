@@ -2,14 +2,19 @@
 
 ## Color
 
-Pure black `#000000` anchors the page. Surfaces use neutral near-black `#0c0c0e` with low-contrast borders. Purple `#a881f8` is the main action color and lavender `#c5a9ff` identifies links and focus. Light blue marks FFA and light green marks an online connection or server performance text.
+Pure black `#000000` anchors the page. Dark violet surfaces have stepped, beveled borders. Purple `#a881f8` is the main action color and lavender `#c5a9ff` identifies links and focus. Muted blue appears in the Manhunt sprite and shoreline reflections. Light green marks FFA and a live connection.
 
 ## Typography
 
-Sora drives the interface. Use clear weight and size changes for headings. Reserve monospace for the server address.
+Pixelify Sans sets the headings and wordmark. The older Minecraftia WOFF supplied in the inspiration project sets the navigation and connection labels. Sora keeps longer descriptions and forms easy to read.
 
 ## Layout
 
-The home page puts the player introduction beside a connection panel that contains the address, copy control, and live ping. The four modes share one bordered list. Stack the connection panel and modes on narrow screens.
+The home page pairs a full-width pixel-art shoreline with the uploaded circular tree logo. The introduction and server address share the hero with the copy control and live Java ping. Inventories in the inspiration project informed the beveled controls and frames. Each game mode has its own original sprite. On narrow screens the logo sits above the introduction, with the modes in a smaller grid.
 
-Use precise block geometry, restrained borders, and consistent line icons. Keep the copy action visible and provide feedback after it succeeds or fails.
+## Asset credits
+
+- The tree logo is the supplied Balance Guild artwork.
+- The original shoreline was generated with imagegen from a brief for crisp 16-bit pixel art, dark violet water, stepped shore blocks, and birches under a quiet indigo sky.
+- Minecraftia is by Andrew Tyler. The included legacy WOFF identifies its own license as [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The file is unmodified.
+- Pixelify Sans is by Stefie Justprince and is distributed under the [SIL Open Font License](public/pixelify-OFL.txt).
