@@ -16,7 +16,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 document.querySelectorAll('[data-copy-address]').forEach(button => {
-  const label = button.querySelector('span');
+  const label = button.querySelector('[data-copy-label]');
   const initial = label.textContent;
   const feedback = button.closest('[data-copy-group]').querySelector('[data-copy-feedback]');
   let timer;
@@ -25,12 +25,16 @@ document.querySelectorAll('[data-copy-address]').forEach(button => {
     const address = button.dataset.copyAddress;
     try {
       await navigator.clipboard.writeText(address);
+      button.classList.add('is-copied');
       label.textContent = 'Copied!';
       feedback.textContent = 'Server IP copied.';
     } catch {
+      button.classList.remove('is-copied');
+      label.textContent = initial;
       feedback.textContent = `Copy manually: ${address}`;
     }
     timer = setTimeout(() => {
+      button.classList.remove('is-copied');
       label.textContent = initial;
       feedback.textContent = '';
     }, 3500);

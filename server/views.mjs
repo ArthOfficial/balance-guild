@@ -5,6 +5,7 @@ const shapes = {
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   swords: '<path d="m3 3 4 .5 12.5 12.5-3 3L4 7l-1-4Zm18 0-4 .5-4.2 4.2m-2.6 2.6L4.5 16l3 3 4.1-4.1M3 21l4-4m10 0 4 4m-6.5-5.5 4 4m-13 0 4-4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
   server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01m3-9h6m-6 9h6"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.9M15 3.2a4 4 0 0 1 0 7.6"/><circle cx="9" cy="7" r="4"/>',
   forum: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 2V11.5A7.5 7.5 0 0 1 9.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M7 10h8m-8 4h5"/>',
@@ -23,7 +24,7 @@ const e = escapeHtml;
 const icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 const brand = () => `<a class="brand" href="/" aria-label="Balance Guild home"><img class="brand-mark" src="/assets/guild-icon.png" width="64" height="64" alt=""><strong>Balance<span> Guild</span></strong></a>`;
 const button = (label, href, kind = 'primary', glyph) => `<a class="button ${kind}" href="${e(href)}"${href.startsWith('https://') ? ' target="_blank" rel="noopener"' : href.startsWith('/signin-with-chatgpt') ? ' target="_top"' : ''}>${glyph ? icon(glyph, 18) : ''}${e(label)}</a>`;
-const copyButton = (label = 'Copy server IP', kind = 'primary') => `<button class="button ${kind}" type="button" data-copy-address="${serverAddress}">${icon('copy', 18)}<span>${label}</span></button>`;
+const copyButton = (label = 'Copy server IP', kind = 'primary') => `<button class="button ${kind}" type="button" data-copy-address="${serverAddress}"><span class="copy-symbol">${icon('copy', 18)}${icon('check', 18)}</span><span data-copy-label>${label}</span></button>`;
 const submit = (label, kind = 'primary') => `<button class="button ${kind}" type="submit">${e(label)}</button>`;
 const hidden = (name, value) => `<input type="hidden" name="${e(name)}" value="${e(value)}">`;
 const form = (action, fields, className = '') => `<form class="${className}" method="post" action="${action}">${fields}</form>`;
@@ -43,9 +44,9 @@ export function layout({ path, title, body, user, hosted, error, notice, auth = 
   <meta name="theme-color" content="#000000"><meta name="description" content="Balance Guild is a Minecraft PvP practice server for Duels, Manhunt, FFA, and Crystal PvP.">
   ${auth ? '<meta name="robots" content="noindex, nofollow">' : ''}
   <title>${e(title === 'Home' ? 'Balance Guild | Minecraft PvP Practice' : `${title} | Balance Guild`)}</title>
-  <link rel="icon" href="/assets/guild-icon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/assets/site.css?v=3">
-  ${path === '/' ? '<link rel="preload" href="/assets/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/assets/night-shore.png" as="image">' : ''}
-  <script src="/assets/site.js?v=2" defer></script></head><body>
+  <link rel="icon" href="/assets/guild-icon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/assets/site.css?v=4">
+  ${path === '/' ? '<link rel="preload" href="/assets/barlow-heading.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/assets/night-shore.png" as="image">' : ''}
+  <script src="/assets/site.js?v=3" defer></script></head><body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"><div class="wrap top-inner">${brand()}
   <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Open navigation">${icon('menu')}</button>
@@ -54,7 +55,7 @@ export function layout({ path, title, body, user, hosted, error, notice, auth = 
   </div></header>
   <main id="main" tabindex="-1">${error ? `<div class="wrap flash error" role="alert">${e(error)}</div>` : ''}${notice ? `<div class="wrap flash" role="status">${e(notice)}</div>` : ''}${body}</main>
   <footer class="footer"><div class="wrap footer-main">${brand()}<nav aria-label="Server resources"><a href="/status">Server status</a><a href="/rules">Rules</a><a href="/forum">Forum</a><a href="/vote">Vote</a></nav><a class="footer-discord" href="${discord}" target="_blank" rel="noopener">${icon('discord', 18)} Discord</a></div>
-  <div class="wrap footer-bottom"><span>Minecraft PvP practice · <code>${serverAddress}</code></span>${user ? `<span class="account">${hosted ? '<a href="/account">Profile</a><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : e(user.username) + form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
+  <div class="wrap footer-bottom"><span>Minecraft PvP practice · <code class="server-ip">${serverAddress}</code></span>${user ? `<span class="account">${hosted ? '<a href="/account">Profile</a><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : e(user.username) + form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
   </body></html>`;
 }
 
@@ -64,19 +65,20 @@ function statusLabel(state) {
 }
 
 export function home(status) {
-  return `<section class="hero">
+  return `<section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-inner">
-      <div class="hero-brand"><img src="/assets/guild-logo.png" width="416" height="416" alt="" fetchpriority="high"></div>
-      <div class="hero-content">
-        <h1>Balance <span>Guild</span></h1>
+      <div class="hero-intro">
+        <h1 id="hero-title">Balance Guild</h1>
         <p class="hero-subtitle">Minecraft PvP practice</p>
         <p class="hero-description">Pick a kit, queue for a fight, and sharpen your mechanics.</p>
+      </div>
+      <div class="hero-play">
         <section class="connect-card" aria-label="Join the Minecraft server" data-connection data-copy-group>
-          <div class="connect-foot"><span>Minecraft Java Edition</span><span class="connection-label" data-probe-state role="status">Checking connection…</span></div>
-          <div class="address"><code id="server-address">${serverAddress}</code>${copyButton('Copy IP')}</div>
+          <div class="connect-foot"><span>Java Edition</span><span class="connection-label" data-probe-state role="status">Checking…</span></div>
+          <div class="address"><code class="server-ip" id="server-address">${serverAddress}</code>${copyButton('Copy IP')}</div>
           <span class="copy-feedback" data-copy-feedback role="status"></span>
         </section>
-        <div class="actions hero-actions">${button('Join Discord', discord, 'outline', 'discord')}${button('Server status', '/status', 'outline', 'pulse')}</div>
+        <div class="actions hero-actions">${button('Join Discord', discord, 'outline', 'discord')}${button('Server status', '/status', 'quiet', 'pulse')}</div>
       </div>
     </div>
   </section>
@@ -91,7 +93,7 @@ export function home(status) {
 
 export function publicView(path, status) {
   if (path === '/status') return page('Server status', 'Check the Minecraft connection and see updates from the team.', `<div class="stack status-stack">
-    <section class="card status-card" data-copy-group><div class="status-top"><span class="icon-box">${icon('server', 22)}</span><div><h2>Minecraft server</h2><code>${serverAddress}</code></div>${copyButton('Copy IP', 'outline')}</div><span class="copy-feedback" data-copy-feedback role="status"></span>
+    <section class="card status-card" data-copy-group><div class="status-top"><span class="icon-box">${icon('server', 22)}</span><div><h2>Minecraft server</h2><code class="server-ip">${serverAddress}</code></div>${copyButton('Copy IP', 'outline')}</div><span class="copy-feedback" data-copy-feedback role="status"></span>
       <dl class="connection-grid" data-connection><div><dt>Java connection</dt><dd data-probe-state role="status">Checking…</dd><noscript>Enable JavaScript to run the connection check.</noscript></div><div><dt>Players online</dt><dd data-probe-players>—</dd></div><div><dt>TPS</dt><dd>Not measured</dd></div></dl>
     </section>
     <section class="card status-card"><div class="status-top"><span class="icon-box">${icon('pulse', 22)}</span><div><h2>Staff updates</h2><p>${e(status?.note || 'No service update has been published yet.')}</p></div>${statusLabel(status?.state)}</div>${status ? `<p class="muted status-date">Updated ${date(status.updated)}</p>` : ''}</section>
