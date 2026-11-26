@@ -1,5 +1,5 @@
 import { createServer, IncomingMessage } from 'node:http';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { DatabaseSync } from 'node:sqlite';
@@ -12,7 +12,10 @@ const filename = resolve(process.env.BG_DATABASE || '.data/guild.sqlite');
 mkdirSync(dirname(filename), { recursive: true });
 const sqlite = new DatabaseSync(filename);
 sqlite.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000');
-sqlite.exec(readFileSync(new URL('../drizzle/0000_guild.sql', import.meta.url), 'utf8'));
+const migrations = new URL('../drizzle/', import.meta.url);
+for (const migration of readdirSync(migrations).filter(name => name.endsWith('.sql')).sort()) {
+  sqlite.exec(readFileSync(new URL(migration, migrations), 'utf8'));
+}
 
 const run = (sql, ...values) => sqlite.prepare(sql).run(...values);
 const get = (sql, ...values) => sqlite.prepare(sql).get(...values);
@@ -53,12 +56,11 @@ if (process.argv.includes('--create-owner')) {
 } else {
   const address = process.env.BG_HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 4173);
-  const assets = new Map(Object.entries(assetTypes).map(([name, type]) => [
-    `/assets/${name}`, { bytes: readFileSync(new URL(`../public/${name}`, import.meta.url)), type }
-  ]));
   const asset = (path, head) => {
-    const file = assets.get(path);
-    return assetResponse(file?.bytes, file?.type, head);
+    const name = path.slice('/assets/'.length);
+    if (!Object.hasOwn(assetTypes, name)) return assetResponse(null, null, head);
+    const bytes = readFileSync(new URL(`../public/${name}`, import.meta.url));
+    return assetResponse(bytes, assetTypes[name], head);
   };
   class GuildRequest extends IncomingMessage {
     constructor(socket) {
@@ -91,5 +93,5 @@ if (process.argv.includes('--create-owner')) {
       outgoing.end();
     }
   });
-  server.listen(port, address, () => console.log(`Balance Restored is ready at http://${address}:${server.address().port}`));
+  server.listen(port, address, () => console.log(`Balance Guild is ready at http://${address}:${server.address().port}`));
 }

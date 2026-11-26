@@ -1,5 +1,5 @@
 {
-  "name": "balance-restored",
+  "name": "balance-guild",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24.0.0" },
