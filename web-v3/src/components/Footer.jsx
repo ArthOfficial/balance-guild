@@ -25,7 +25,10 @@ export default function Footer({ onCopyIp, theme = "white" }) {
 
   return (
     <footer className="border-t border-line bg-black">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+      <div
+        data-footer-content
+        className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10"
+      >
         <div className="grid gap-10 py-14 lg:grid-cols-12">
           <div data-footer-brand className="lg:col-span-5">
             <div className="flex items-center gap-3">
