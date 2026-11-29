@@ -1,6 +1,7 @@
 import { useMotionSettings } from "./MotionSettings";
 import { gsap, useGSAP } from "../motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePageIntro } from "./PageIntro";
 import { ArrowDown, Eye, EyeOff } from "lucide-react";
 import cherryPeaks from "../assets/scenes/cherry-peaks.jpg";
 import jungleRiver from "../assets/scenes/jungle-river.jpg";
@@ -25,11 +26,14 @@ export default function Hero({
   onToggleOverlay,
 }) {
   const { motion, reduced } = useMotionSettings();
+  const { ready } = usePageIntro();
   const [scene, setScene] = useState(0);
   const hero = useRef(null);
+  const entranceRef = useRef(null);
 
   const { contextSafe } = useGSAP(
     () => {
+      entranceRef.current = null;
       const media = gsap.matchMedia();
       media.add(
         {
@@ -39,14 +43,18 @@ export default function Hero({
         ({ conditions }) => {
           if (reduced) return;
           const select = gsap.utils.selector(hero);
-          const entrance = gsap.timeline({ defaults: { ease: "power4.out" } });
+          const entrance = gsap.timeline({
+            paused: !ready,
+            defaults: { ease: "power4.out" },
+          });
+          entranceRef.current = entrance;
           entrance.from(
             select(".hero-letter"),
             {
-              yPercent: 80,
-              rotationX: -45,
-              opacity: 0.35,
-              duration: 1,
+              yPercent: 110,
+              rotationX: -38,
+              opacity: 0,
+              duration: 1.15,
               stagger: { amount: 0.34, from: "start" },
               clearProps: "all",
             },
@@ -55,23 +63,40 @@ export default function Hero({
           entrance.from(
             select(".hero-rule"),
             { scaleX: 0.25, opacity: 0.4, duration: 0.9, clearProps: "all" },
-            0.1,
+            0.22,
+          );
+          entrance.from(
+            select(".hero-title-group > p"),
+            {
+              y: 20,
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.1,
+              clearProps: "transform,opacity",
+            },
+            0.35,
           );
           entrance.from(
             select(".hero-connect"),
             {
-              y: 16,
-              opacity: 0.6,
-              duration: 0.65,
+              y: 28,
+              opacity: 0,
+              duration: 0.85,
               clearProps: "transform,opacity",
             },
-            0.16,
+            0.5,
           );
           entrance.from(
             select(".hero-reveal-layer"),
-            { scale: 1.09, duration: 1.8, clearProps: "transform" },
+            { scale: 1.12, duration: 1.8, clearProps: "transform" },
             0,
           );
+          // Static review captures use the settled endpoint of the same intro.
+          if (
+            import.meta.env.DEV &&
+            new URLSearchParams(location.search).get("intro") === "skip"
+          )
+            entrance.progress(1);
           gsap.to(select(".hero-landscape"), {
             yPercent: 14,
             ease: "none",
@@ -111,10 +136,17 @@ export default function Hero({
         },
         hero,
       );
-      return () => media.revert();
+      return () => {
+        media.revert();
+        entranceRef.current = null;
+      };
     },
     { scope: hero, dependencies: [motion], revertOnUpdate: true },
   );
+
+  useEffect(() => {
+    if (ready) entranceRef.current?.play();
+  }, [ready, motion]);
 
   const chooseScene = contextSafe((index) => {
     const images = hero.current.querySelectorAll(".hero-scene");

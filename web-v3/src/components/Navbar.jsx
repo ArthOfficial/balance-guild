@@ -179,7 +179,7 @@ export default function Navbar() {
               type="button"
               onClick={() => {
                 if (lenis)
-                  lenis.scrollTo(0, { duration: 0.9, immediate: reduced });
+                  lenis.scrollTo(0, { duration: 1.15, immediate: reduced });
                 else
                   window.scrollTo({
                     top: 0,

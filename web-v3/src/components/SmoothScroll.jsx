@@ -3,9 +3,25 @@ import { ReactLenis, useLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger } from "../motion";
 import { useMotionSettings } from "./MotionSettings";
+import { createScrollOptions } from "../scroll-options";
+import { usePageIntro } from "./PageIntro";
 
 function ScrollSync() {
   const lenis = useLenis(ScrollTrigger.update);
+  const { ready } = usePageIntro();
+
+  useEffect(() => {
+    if (!lenis) return;
+    if (ready) {
+      lenis.start();
+      ScrollTrigger.refresh();
+    } else lenis.stop();
+    if (import.meta.env.DEV)
+      document.documentElement.dataset.scrollSmoothing =
+        lenis.options.smoothWheel && !lenis.prefersReducedMotion
+          ? "enabled"
+          : "disabled";
+  }, [lenis, ready]);
 
   useEffect(() => {
     if (!lenis) return;
@@ -43,17 +59,7 @@ function ScrollSync() {
 export default function SmoothScroll({ children }) {
   const { reduced } = useMotionSettings();
   const root = useRef(null);
-  const options = useMemo(
-    () => ({
-      autoRaf: false,
-      lerp: 0.12,
-      smoothWheel: !reduced,
-      syncTouch: false,
-      anchors: { duration: 0.9, immediate: reduced },
-      stopInertiaOnNavigate: true,
-    }),
-    [reduced],
-  );
+  const options = useMemo(() => createScrollOptions(reduced), [reduced]);
 
   useEffect(() => {
     // Lenis and ScrollTrigger share GSAP's clock instead of running two RAF loops.
