@@ -1,0 +1,16 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App";
+import { MotionSettingsProvider } from "./components/MotionSettings";
+import SmoothScroll from "./components/SmoothScroll";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <MotionSettingsProvider>
+      <SmoothScroll>
+        <App />
+      </SmoothScroll>
+    </MotionSettingsProvider>
+  </StrictMode>,
+);

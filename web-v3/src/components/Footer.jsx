@@ -1,0 +1,184 @@
+import { useState } from "react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { DISCORD_URL, FOOTER_LINKS, SERVER_ADDRESS } from "../data/guild";
+import { DiscordMark, GuildTreeSprite, PixelRule } from "./PixelSprites";
+
+const EXPLORE_LINKS = [
+  { href: "#announcements", label: "Announcements" },
+  { href: "#modes", label: "Game Modes" },
+  { href: "#why-play", label: "Why Balance Guild" },
+  { href: "#how-to-join", label: "How to Join" },
+];
+
+export default function Footer({ onCopyIp, theme = "white" }) {
+  const [copied, setCopied] = useState(false);
+  const isPurple = theme === "purple";
+
+  const handleCopy = async () => {
+    if (!onCopyIp) return;
+    const ok = await onCopyIp();
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    }
+  };
+
+  return (
+    <footer className="border-t border-line bg-black">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div className="grid gap-10 py-14 lg:grid-cols-12">
+          <div data-footer-brand className="lg:col-span-5">
+            <div className="flex items-center gap-3">
+              <span
+                className={`flex h-10 w-10 items-center justify-center border border-[#252531] border-l-2 bg-black ${
+                  isPurple ? "border-l-[#b794ff]" : "border-l-white"
+                }`}
+              >
+                <GuildTreeSprite className="h-6 w-6" />
+              </span>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mc-five text-[14px] font-bold tracking-wide text-white">
+                    Balance Guild
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 border border-[#252531] bg-black px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mint">
+                    <span className="h-1.5 w-1.5 bg-mint" aria-hidden="true" />
+                    4.0 Live
+                  </span>
+                </div>
+                <p className="text-xs text-muted">
+                  Competitive Minecraft PvP Practice Network
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-4 max-w-sm text-[0.86rem] leading-relaxed text-muted">
+              Zero-delay totems, crystal arenas, Season 01 Ranked Duels, FFA
+              &amp; RTP biomes, and weekend Guild Wars events.
+            </p>
+
+            <div className="mt-5 flex max-w-xs items-center justify-between gap-3 border border-[#22222c] bg-[#040406] px-3.5 py-2.5">
+              <div className="min-w-0">
+                <span className="block font-hud text-[0.58rem] uppercase tracking-wider text-muted">
+                  Java IP
+                </span>
+                <code
+                  className={`font-pixel block truncate text-[0.88rem] ${
+                    isPurple ? "text-[#d8c4ff]" : "text-white"
+                  }`}
+                >
+                  {SERVER_ADDRESS}
+                </code>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label="Copy server IP from footer"
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 border px-2.5 text-xs font-semibold transition-colors ${
+                  copied
+                    ? "border-mint bg-mint text-[#07140c]"
+                    : isPurple
+                      ? "border-[#3a285c] bg-black text-[#d8c4ff] hover:border-[#b794ff]"
+                      : "border-[#2c2c38] bg-black text-white hover:border-white"
+                }`}
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="sm:col-span-6 lg:col-span-2">
+            <h3 className="font-hud text-[0.65rem] uppercase tracking-[0.14em] text-muted">
+              Explore
+            </h3>
+            <ul className="mt-4 space-y-2.5">
+              {EXPLORE_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className={`text-sm font-medium text-description transition-colors ${
+                      isPurple ? "hover:text-[#d8c4ff]" : "hover:text-white"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sm:col-span-6 lg:col-span-2">
+            <h3 className="font-hud text-[0.65rem] uppercase tracking-[0.14em] text-muted">
+              Network
+            </h3>
+            <ul className="mt-4 space-y-2.5">
+              {FOOTER_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className={`text-sm font-medium text-description transition-colors ${
+                      isPurple ? "hover:text-[#d8c4ff]" : "hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h3 className="font-hud text-[0.65rem] uppercase tracking-[0.14em] text-muted">
+              Community
+            </h3>
+            <p className="mt-4 text-[0.84rem] leading-relaxed text-muted">
+              Join announcements, Season 01 tournament signups, staff
+              applications, and support tickets.
+            </p>
+
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[#727ef7]/50 bg-[#5865F2] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4752C4]"
+            >
+              <DiscordMark className="h-4 w-4 text-white" />
+              <span>Join Discord</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 opacity-80"
+                aria-hidden="true"
+              />
+            </a>
+
+            <div className="mt-4 flex flex-wrap gap-2 text-[0.72rem] text-muted">
+              <span className="border border-line bg-[#040406] px-2 py-0.5">
+                Java 1.21.2 – 1.21.11+
+              </span>
+              <span className="border border-line bg-[#040406] px-2 py-0.5">
+                1.9+ Combat
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <PixelRule />
+
+        <div className="flex flex-col justify-between gap-3 py-6 pb-16 text-xs text-muted sm:flex-row sm:items-center sm:pb-6 sm:pr-44 2xl:pr-0">
+          <p>
+            &copy; {new Date().getFullYear()} Balance Guild. Not affiliated with
+            Mojang AB or Microsoft.
+          </p>
+          <p className="font-medium text-description">
+            Duels · Crystal PvP · FFA &amp; RTP · 4.0 Arcade
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
