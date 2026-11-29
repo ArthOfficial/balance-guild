@@ -1,5 +1,152 @@
 @import "tailwindcss";
 
+html {
+  scrollbar-gutter: stable;
+}
+html[data-loading="true"] {
+  overflow: hidden;
+}
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  isolation: isolate;
+  color: #f4f4f6;
+}
+.loader-curtain {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.1%;
+  background: #000;
+  transition: transform 700ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.loader-curtain-top {
+  top: 0;
+}
+.loader-curtain-bottom {
+  bottom: 0;
+}
+.loader-content {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: min(390px, calc(100% - 64px));
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 220ms ease,
+    transform 400ms var(--ease-out);
+}
+.loader-mark {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 28px;
+}
+.loader-title {
+  font-family: var(--font-mc-five);
+  font-size: clamp(2.6rem, 7.5vw, 4.5rem);
+  line-height: 1.14;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.loader-title > span {
+  color: #b794ff;
+}
+.loader-progress-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 40px;
+  gap: 24px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #b4adbf;
+}
+.loader-count {
+  font-size: 22px;
+  color: #f4f4f6;
+  font-variant-numeric: tabular-nums;
+}
+.loader-count small {
+  margin-left: 4px;
+  font-size: 12px;
+  color: #b4adbf;
+}
+.loader-progress {
+  height: 3px;
+  margin-top: 14px;
+  background: #26212d;
+  overflow: hidden;
+}
+.loader-progress > span {
+  display: block;
+  height: 100%;
+  background: #add4f7;
+  transform-origin: left;
+  transition: transform 260ms var(--ease-out);
+}
+.loader-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  margin-top: 22px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #b4adbf;
+  transition: color 160ms ease;
+}
+.loader-enter > svg {
+  transition: transform 180ms var(--ease-out);
+}
+.loader-enter:hover,
+.loader-enter:focus-visible {
+  color: #fff;
+}
+.loader-enter:hover > svg {
+  transform: translate(2px, -2px);
+}
+.loader-address {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #b4adbf;
+  transition: opacity 180ms ease;
+}
+.page-loader[data-phase="opening"] .loader-curtain-top {
+  transform: translateY(-101%);
+}
+.page-loader[data-phase="opening"] .loader-curtain-bottom {
+  transform: translateY(101%);
+}
+.page-loader[data-phase="opening"] .loader-content {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% - 18px));
+}
+.page-loader[data-phase="opening"] .loader-address {
+  opacity: 0;
+}
+.page-loader[data-reduced="true"] .loader-curtain {
+  transition: opacity 160ms ease;
+}
+.page-loader[data-reduced="true"][data-phase="opening"] .loader-curtain {
+  transform: none;
+  opacity: 0;
+}
+.page-loader[data-reduced="true"] .loader-content {
+  transform: translate(-50%, -50%);
+  transition: opacity 160ms ease;
+}
+.page-loader[data-reduced="true"] .loader-enter > svg {
+  transform: none;
+}
+.page-loader[data-reduced="true"] .loader-progress > span {
+  transition: opacity 160ms ease;
+}
+
 @font-face {
   font-family: "Minecraft Five";
   src: url("/fonts/font-primary-regular.otf") format("opentype");
@@ -350,6 +497,7 @@ section {
 }
 [data-motion-scene] {
   min-width: 0;
+  overflow-x: clip;
 }
 
 .hero-scene {

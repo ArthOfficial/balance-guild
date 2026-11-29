@@ -1,13 +1,16 @@
 import { useMotionSettings } from "./MotionSettings";
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "../motion";
+import { usePageIntro } from "./PageIntro";
 
 export default function MotionScene({ name, children }) {
   const { motion, reduced } = useMotionSettings();
+  const { ready } = usePageIntro();
   const scope = useRef(null);
 
   useGSAP(
     () => {
+      if (!ready) return;
       const media = gsap.matchMedia();
       media.add(
         {
@@ -18,29 +21,50 @@ export default function MotionScene({ name, children }) {
           const select = gsap.utils.selector(scope);
           const cleanups = [];
 
-          const arrive = (target, from) =>
-            gsap.from(target, {
-              ...(reduced ? { opacity: 0.7 } : from),
-              duration: reduced ? 0.16 : 1,
-              ease: reduced ? "power2.out" : "none",
+          const arrive = (target, from, options = {}) => {
+            const elements = gsap.utils.toArray(target);
+            if (!elements.length) return;
+            const mark = (state) =>
+              elements.forEach((element) => {
+                element.dataset.revealState = state;
+                if (import.meta.env.DEV && state !== "queued")
+                  element.dataset[`${state}View`] = (
+                    element.getBoundingClientRect().top / innerHeight
+                  ).toFixed(3);
+              });
+            mark("queued");
+            cleanups.push(() =>
+              elements.forEach((element) => {
+                delete element.dataset.revealState;
+                delete element.dataset.playingView;
+                delete element.dataset.completeView;
+              }),
+            );
+            return gsap.from(elements, {
+              ...(reduced ? { opacity: 0.65 } : from),
+              duration: reduced ? 0.16 : (options.duration ?? 1.05),
+              delay: reduced ? 0 : (options.delay ?? 0),
+              ease: "power3.out",
               clearProps: "transform,opacity,clipPath",
+              onStart: () => mark("playing"),
+              onComplete: () => mark("complete"),
               scrollTrigger: {
-                trigger: Array.isArray(target) ? target[0] : target,
-                start: "clamp(top 84%)",
-                ...(reduced
-                  ? {}
-                  : {
-                      end: "clamp(top 48%)",
-                      scrub: 0.25,
-                      fastScrollEnd: true,
-                    }),
+                trigger: options.trigger ?? elements[0],
+                start: `clamp(top ${options.start ?? "60%"})`,
+                toggleActions: "play none none none",
                 once: true,
+                onLeave: (self) => self.animation?.progress(1),
               },
             });
+          };
 
           if (name === "news") {
-            select("article").forEach((card) => {
-              arrive(card, { opacity: 0.65, clipPath: "inset(0 0 14% 0)" });
+            select("article").forEach((card, index) => {
+              arrive(
+                card,
+                { y: 56, opacity: 0.08, clipPath: "inset(0 0 8% 0)" },
+                { delay: index * 0.08 },
+              );
               const frame = card.querySelector(".announcement-image");
               const image = frame.querySelector("img");
               if (!reduced)
@@ -96,34 +120,42 @@ export default function MotionScene({ name, children }) {
             });
           }
           if (name === "modes") {
-            const entrances = [
-              { x: -20, rotation: -12, opacity: 0.4 },
-              { rotationY: -35, scale: 0.9, opacity: 0.5 },
-              { y: 22, scale: 0.94, opacity: 0.5 },
-              { y: 26, rotation: 8, opacity: 0.4 },
-            ];
-            select("[data-mode-art]").forEach((art, index) =>
-              arrive(art, entrances[index]),
+            select(".mode-card").forEach((card, index) =>
+              arrive(
+                card,
+                { y: 64, scale: 0.96, opacity: 0.06 },
+                { delay: (index % 2) * 0.1 },
+              ),
             );
           }
           if (name === "reasons") {
-            select("[data-reason-art]").forEach((art) =>
-              arrive(art, { x: -18, rotation: -9, opacity: 0.55 }),
+            arrive(
+              select(".reason-rail"),
+              { x: 48, opacity: 0.08, clipPath: "inset(0 8% 0 0)" },
+              { duration: 1.2 },
             );
           }
           if (name === "standards") {
-            arrive(select("aside"), { rotationY: -5, x: 24, opacity: 0.5 });
+            arrive(
+              select("aside"),
+              { y: 52, scale: 0.97, opacity: 0.08 },
+              { duration: 1.15 },
+            );
             select("article").forEach((card) =>
-              arrive(card.querySelector("svg"), {
-                scale: 0.85,
-                rotation: -9,
-                opacity: 0.5,
+              arrive(card, {
+                x: -40,
+                opacity: 0.08,
+                clipPath: "inset(0 12% 0 0)",
               }),
             );
           }
           if (name === "join") {
-            select("[data-step-node]").forEach((node) => {
-              arrive(node, { scale: 0.85, rotation: -9, opacity: 0.6 });
+            select("[data-step-node]").forEach((node, index) => {
+              arrive(
+                node,
+                { scale: 0.65, rotation: -18, opacity: 0.05 },
+                { delay: index * 0.08 },
+              );
               ScrollTrigger.create({
                 trigger: node,
                 start: "top 55%",
@@ -140,8 +172,8 @@ export default function MotionScene({ name, children }) {
                   ease: "none",
                   scrollTrigger: {
                     trigger: select(".join-track")[0],
-                    start: "clamp(top 84%)",
-                    end: "clamp(top 45%)",
+                    start: "clamp(top 68%)",
+                    end: "clamp(top 34%)",
                     scrub: 0.25,
                   },
                 },
@@ -149,28 +181,31 @@ export default function MotionScene({ name, children }) {
           }
           if (name === "footer")
             arrive(select("[data-footer-brand]"), {
-              y: 18,
-              rotationX: 8,
-              opacity: 0.5,
+              y: 36,
+              clipPath: "inset(0 0 20% 0)",
+              opacity: 0.08,
             });
 
           const headline = select("h2")[0];
           const headingEntrances = {
-            news: { clipPath: "inset(0 0 100% 0)", opacity: 0.7 },
-            modes: { clipPath: "inset(0 100% 0 0)" },
-            reasons: { opacity: 0.6, y: 8 },
-            standards: { opacity: 0.6 },
-            join: { clipPath: "inset(100% 0 0 0)", opacity: 0.7 },
+            news: { y: 28, clipPath: "inset(0 0 100% 0)", opacity: 0.1 },
+            modes: { x: -24, clipPath: "inset(0 100% 0 0)", opacity: 0.1 },
+            reasons: { opacity: 0.1, y: 28 },
+            standards: { opacity: 0.1, x: -24 },
+            join: { y: 28, clipPath: "inset(100% 0 0 0)", opacity: 0.1 },
           };
           if (headline && headingEntrances[name])
-            arrive(headline, headingEntrances[name]);
+            arrive(headline, headingEntrances[name], {
+              start: "72%",
+              duration: 0.95,
+            });
           return () => cleanups.forEach((cleanup) => cleanup());
         },
         scope,
       );
       return () => media.revert();
     },
-    { scope, dependencies: [name, motion], revertOnUpdate: true },
+    { scope, dependencies: [name, motion, ready], revertOnUpdate: true },
   );
 
   return (
