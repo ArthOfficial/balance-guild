@@ -240,6 +240,7 @@ export default function WhyPlay({ theme = "white" }) {
                   "url(" +
                   (isPurple ? violetBtnHighlight : whiteBtnHighlight) +
                   ")",
+                "--feature-surface": isPurple ? "#14101e" : "#0d141e",
               }}
             >
               <div data-reason-art>

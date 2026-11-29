@@ -9,7 +9,7 @@ export default function MotionScene({ name, children }) {
   const scope = useRef(null);
 
   useGSAP(
-    () => {
+    (_context, contextSafe) => {
       if (!ready) return;
       const media = gsap.matchMedia();
       media.add(
@@ -129,11 +129,35 @@ export default function MotionScene({ name, children }) {
             );
           }
           if (name === "reasons") {
-            arrive(
-              select(".reason-rail"),
-              { x: 48, opacity: 0.08, clipPath: "inset(0 8% 0 0)" },
-              { duration: 1.2 },
+            // Observe the actual clipped card, including native horizontal scroll.
+            // The surface and copy stay opaque; only its artwork makes an entrance.
+            const observer = new IntersectionObserver(
+              contextSafe((entries) => {
+                entries.forEach(({ target, isIntersecting }) => {
+                  if (!isIntersecting) return;
+                  observer.unobserve(target);
+                  const artwork = target.querySelector("[data-reason-art]");
+                  gsap.fromTo(
+                    artwork,
+                    reduced
+                      ? { opacity: 0.8 }
+                      : { x: 20, rotation: -8, scale: 0.82 },
+                    {
+                      x: 0,
+                      rotation: 0,
+                      scale: 1,
+                      opacity: 1,
+                      duration: reduced ? 0.16 : 0.8,
+                      ease: "power3.out",
+                      clearProps: "transform,opacity",
+                    },
+                  );
+                });
+              }),
+              { threshold: 0.35 },
             );
+            select(".reason-card").forEach((card) => observer.observe(card));
+            cleanups.push(() => observer.disconnect());
           }
           if (name === "standards") {
             arrive(
@@ -180,11 +204,11 @@ export default function MotionScene({ name, children }) {
               );
           }
           if (name === "footer")
-            arrive(select("[data-footer-brand]"), {
-              y: 36,
-              clipPath: "inset(0 0 20% 0)",
-              opacity: 0.08,
-            });
+            arrive(
+              select("[data-footer-content]"),
+              { y: 24, opacity: 0.65 },
+              { trigger: select("footer")[0], start: "92%", duration: 0.8 },
+            );
 
           const headline = select("h2")[0];
           const headingEntrances = {

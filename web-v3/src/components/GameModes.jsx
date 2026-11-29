@@ -1,6 +1,6 @@
 import { useMotionSettings } from "./MotionSettings";
 import { useRef, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "../motion";
+import { gsap, useGSAP } from "../motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import gamemodesEmblem from "../assets/gamemodes-emblem.png";
 import { GAME_MODES } from "../data/guild";
@@ -17,7 +17,7 @@ function ModeCard({ mode }) {
   const { motion, reduced } = useMotionSettings();
   const card = useRef(null);
   const art = useRef(null);
-  const details = useRef(null);
+  const opener = useRef(null);
   const [expanded, setExpanded] = useState(false);
 
   useGSAP(
@@ -48,10 +48,10 @@ function ModeCard({ mode }) {
           });
           gsap.set(image, { transformPerspective: 500 });
           const reactions = {
-            duels: { rotation: -9, x: 4 },
-            manhunt: { rotationY: 22, rotation: 5, scale: 1.08 },
-            ffa: { y: -9, scale: 1.08 },
-            crystal: { y: -8, rotation: 6, scale: 1.08 },
+            duels: { rotation: -14, x: 5, scale: 1.14 },
+            manhunt: { rotationY: 28, rotation: 8, scale: 1.15 },
+            ffa: { y: -10, rotation: -4, scale: 1.14 },
+            crystal: { y: -9, rotation: 10, scale: 1.16 },
           };
           const gesture = gsap
             .timeline({
@@ -61,17 +61,21 @@ function ModeCard({ mode }) {
             .to(sprite, reactions[mode.id])
             .to(
               element.querySelector(".mode-crosshair"),
-              { opacity: 1, scale: 1.08 },
+              {
+                opacity: 1,
+                scale: 1.15,
+                rotation: mode.id === "crystal" ? 45 : -5,
+              },
               0,
             );
           const move = (event) => {
             const rect = element.getBoundingClientRect();
             const x = (event.clientX - rect.left) / rect.width - 0.5;
             const y = (event.clientY - rect.top) / rect.height - 0.5;
-            xTo(x * 12);
-            yTo(y * 8);
-            rotateX(-y * 12);
-            rotateY(x * 16);
+            xTo(x * 22);
+            yTo(y * 14);
+            rotateX(-y * 18);
+            rotateY(x * 24);
           };
           const enter = () => gesture.play();
           const leave = () => {
@@ -111,70 +115,87 @@ function ModeCard({ mode }) {
   return (
     <article
       data-mode={mode.id}
+      data-expanded={expanded}
       ref={card}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && expanded) {
+          setExpanded(false);
+          opener.current.focus({ preventScroll: true });
+        }
+      }}
       className="mode-card group flex h-full flex-col border border-line-light bg-black p-5"
       style={{ "--mode-color": COLORS[mode.tone] }}
     >
       <button
         type="button"
-        onClick={() => {
-          details.current.open = !details.current.open;
-        }}
+        onClick={() => setExpanded((value) => !value)}
         aria-label={"Explore " + mode.name}
         aria-controls={"mode-" + mode.id}
         aria-expanded={expanded}
-        className="mode-stage relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-line"
+        className="mode-stage relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden border-b border-line"
       >
         <span className="mode-crosshair" aria-hidden="true" />
         <div ref={art} className="mode-art">
           <div data-mode-art>
-            <span className="mode-sprite block">
-              <ModeSprite id={mode.id} className="h-16 w-16" />
-            </span>
+            <div className="mode-selection">
+              <span className="mode-sprite block">
+                <ModeSprite id={mode.id} className="h-16 w-16" />
+              </span>
+            </div>
           </div>
         </div>
       </button>
-      <span
-        className="mt-5 text-[0.68rem] font-semibold"
-        style={{ color: COLORS[mode.tone] }}
+      <div className="mode-content relative mt-5 flex-1 overflow-hidden">
+        <div className="mode-overview" aria-hidden={expanded}>
+          <span
+            className="text-[0.68rem] font-semibold"
+            style={{ color: COLORS[mode.tone] }}
+          >
+            {mode.category}
+          </span>
+          <h3 className="font-display mt-2 text-xl font-bold leading-snug text-white">
+            {mode.name}
+          </h3>
+          <p className="mt-3 flex-1 text-[0.87rem] leading-relaxed text-muted">
+            {mode.description}
+          </p>
+        </div>
+        <div
+          id={"mode-" + mode.id}
+          aria-hidden={!expanded}
+          inert={!expanded}
+          data-lenis-prevent
+          className="mode-drawer"
+        >
+          <h3 className="font-display mb-4 text-lg font-bold text-white">
+            {mode.name}
+          </h3>
+          <ul className="mode-perks space-y-2 pb-2 text-[0.8rem] text-muted">
+            {mode.perks.map((perk) => (
+              <li key={perk} className="flex gap-2.5">
+                <span
+                  className="mt-1.5 h-1 w-1 shrink-0 bg-current"
+                  style={{ color: COLORS[mode.tone] }}
+                  aria-hidden="true"
+                />
+                {perk}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <button
+        ref={opener}
+        type="button"
+        className="mode-toggle mt-4 flex min-h-11 w-full shrink-0 items-center justify-between gap-2 border-t border-line pt-3 text-xs font-semibold text-description"
+        aria-label={(expanded ? "Close " : "Explore ") + mode.name + " details"}
+        aria-controls={"mode-" + mode.id}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
       >
-        {mode.category}
-      </span>
-      <h3 className="font-display mt-2 text-xl font-bold leading-snug text-white">
-        {mode.name}
-      </h3>
-      <p className="mt-3 flex-1 text-[0.87rem] leading-relaxed text-muted">
-        {mode.description}
-      </p>
-      <details
-        ref={details}
-        id={"mode-" + mode.id}
-        onToggle={(event) => {
-          setExpanded(event.currentTarget.open);
-          ScrollTrigger.refresh();
-        }}
-        onTransitionEnd={(event) => {
-          if (event.propertyName === "block-size") ScrollTrigger.refresh();
-        }}
-        className="mode-details mt-5 border-t border-line pt-3"
-      >
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-xs font-semibold text-description">
-          Explore this mode
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-        </summary>
-        <ul className="mode-perks space-y-2 pb-2 text-[0.8rem] text-muted">
-          {mode.perks.map((perk) => (
-            <li key={perk} className="flex gap-2.5">
-              <span
-                className="mt-1.5 h-1 w-1 shrink-0 bg-current"
-                style={{ color: COLORS[mode.tone] }}
-                aria-hidden="true"
-              />
-              {perk}
-            </li>
-          ))}
-        </ul>
-      </details>
+        {expanded ? "Back to overview" : "Explore this mode"}
+        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
     </article>
   );
 }
@@ -213,7 +234,7 @@ export default function GameModes() {
           </a>
         </div>
         <PixelRule className="mt-6 mb-8" />
-        <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {GAME_MODES.map((mode) => (
             <ModeCard key={mode.id} mode={mode} />
           ))}
