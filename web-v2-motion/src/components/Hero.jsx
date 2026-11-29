@@ -46,8 +46,8 @@ export default function Hero({
               yPercent: 80,
               rotationX: -45,
               opacity: 0.35,
-              duration: 0.85,
-              stagger: { amount: 0.28, from: "start" },
+              duration: 1,
+              stagger: { amount: 0.34, from: "start" },
               clearProps: "all",
             },
             0,
@@ -69,7 +69,7 @@ export default function Hero({
           );
           entrance.from(
             select(".hero-reveal-layer"),
-            { scale: 1.09, duration: 1.6, clearProps: "transform" },
+            { scale: 1.09, duration: 1.8, clearProps: "transform" },
             0,
           );
           gsap.to(select(".hero-landscape"), {
@@ -79,23 +79,23 @@ export default function Hero({
               trigger: hero.current,
               start: "top top",
               end: "bottom top",
-              scrub: 0.75,
+              scrub: 0.9,
             },
           });
           if (conditions.fine) {
             const layer = select(".hero-pointer-layer")[0];
             const xTo = gsap.quickTo(layer, "x", {
-              duration: 0.7,
+              duration: 0.85,
               ease: "power3.out",
             });
             const yTo = gsap.quickTo(layer, "y", {
-              duration: 0.7,
+              duration: 0.85,
               ease: "power3.out",
             });
             const move = (event) => {
               const rect = hero.current.getBoundingClientRect();
-              xTo((event.clientX - rect.left - rect.width / 2) * -0.016);
-              yTo((event.clientY - rect.top - rect.height / 2) * -0.016);
+              xTo((event.clientX - rect.left - rect.width / 2) * -0.024);
+              yTo((event.clientY - rect.top - rect.height / 2) * -0.024);
             };
             const leave = () => {
               xTo(0);

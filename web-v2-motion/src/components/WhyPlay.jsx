@@ -59,26 +59,94 @@ const REASONS = [
 export default function WhyPlay({ theme = "white" }) {
   const { reduced } = useMotionSettings();
   const rail = useRef(null);
+  const drag = useRef(null);
   const { contextSafe } = useGSAP({ scope: rail });
-  const move = contextSafe((direction) => {
+
+  const goTo = contextSafe((requestedLeft, duration = 0.75) => {
     const element = rail.current;
     const left = gsap.utils.clamp(
       0,
       element.scrollWidth - element.clientWidth,
-      element.scrollLeft + direction * 300,
+      requestedLeft,
     );
     gsap.killTweensOf(element);
     element.style.scrollSnapType = "none";
     const restoreSnap = () => element.style.removeProperty("scroll-snap-type");
     gsap.to(element, {
       scrollLeft: left,
-      duration: reduced ? 0 : 0.65,
+      duration: reduced ? 0 : duration,
       ease: "power3.out",
       onComplete: restoreSnap,
       onInterrupt: restoreSnap,
     });
   });
+  const cardStep = () => {
+    const element = rail.current;
+    return (
+      element.querySelector("article").offsetWidth +
+      parseFloat(getComputedStyle(element).columnGap)
+    );
+  };
+  const move = (direction) =>
+    goTo(rail.current.scrollLeft + direction * cardStep());
   const stopScroll = () => gsap.killTweensOf(rail.current);
+  const startDrag = (event) => {
+    stopScroll();
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      left: rail.current.scrollLeft,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      active: false,
+    };
+  };
+  const moveDrag = (event) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    const distance = event.clientX - current.x;
+    if (!current.active && Math.abs(distance) < 6) return;
+    const element = rail.current;
+    if (!current.active) {
+      current.active = true;
+      element.setPointerCapture(event.pointerId);
+      element.dataset.dragging = "true";
+      element.style.scrollSnapType = "none";
+    }
+    event.preventDefault();
+    const now = performance.now();
+    current.velocity =
+      (event.clientX - current.lastX) / Math.max(16, now - current.lastTime);
+    current.lastX = event.clientX;
+    current.lastTime = now;
+    element.scrollLeft = current.left - distance;
+  };
+  const finishDrag = (event) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    drag.current = null;
+    const element = rail.current;
+    delete element.dataset.dragging;
+    if (!current.active) return;
+    if (element.hasPointerCapture(event.pointerId))
+      element.releasePointerCapture(event.pointerId);
+    const velocity =
+      performance.now() - current.lastTime > 100
+        ? 0
+        : gsap.utils.clamp(-1.8, 1.8, current.velocity);
+    const step = cardStep();
+    const destination =
+      Math.round((element.scrollLeft - velocity * 160) / step) * step;
+    goTo(destination, 0.65);
+  };
+  const cancelDrag = (event) => {
+    if (drag.current?.id !== event.pointerId) return;
+    drag.current = null;
+    delete rail.current.dataset.dragging;
+    rail.current.style.removeProperty("scroll-snap-type");
+  };
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const isPurple = theme === "purple";
@@ -149,13 +217,17 @@ export default function WhyPlay({ theme = "white" }) {
         </div>
         <div
           ref={rail}
-          onPointerDown={stopScroll}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={finishDrag}
+          onPointerCancel={cancelDrag}
+          onLostPointerCapture={cancelDrag}
           onWheel={stopScroll}
           onKeyDown={stopScroll}
           className="reason-rail mt-9 flex gap-5 overflow-x-auto py-3"
           tabIndex={0}
           role="region"
-          aria-label="Server features. Swipe or use the previous and next buttons."
+          aria-label="Server features. Drag, swipe, or use the previous and next buttons."
         >
           {REASONS.map(({ image, title, description }) => (
             <article
@@ -169,12 +241,13 @@ export default function WhyPlay({ theme = "white" }) {
                   ")",
               }}
             >
-              <img
-                src={image}
-                alt=""
-                data-reason-art
-                className="pixel-art reason-art h-14 w-14 object-contain"
-              />
+              <div data-reason-art>
+                <img
+                  src={image}
+                  alt=""
+                  className="pixel-art reason-art h-14 w-14 object-contain"
+                />
+              </div>
               <h3 className="mt-2 text-[13px] leading-relaxed text-white">
                 {title}
               </h3>

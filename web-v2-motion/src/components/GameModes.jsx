@@ -1,6 +1,6 @@
 import { useMotionSettings } from "./MotionSettings";
-import { useRef } from "react";
-import { gsap, useGSAP } from "../motion";
+import { useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "../motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import gamemodesEmblem from "../assets/gamemodes-emblem.png";
 import { GAME_MODES } from "../data/guild";
@@ -17,6 +17,8 @@ function ModeCard({ mode }) {
   const { motion, reduced } = useMotionSettings();
   const card = useRef(null);
   const art = useRef(null);
+  const details = useRef(null);
+  const [expanded, setExpanded] = useState(false);
 
   useGSAP(
     () => {
@@ -29,32 +31,32 @@ function ModeCard({ mode }) {
           const image = art.current;
           const sprite = image.querySelector(".mode-sprite");
           const xTo = gsap.quickTo(image, "x", {
-            duration: 0.45,
+            duration: 0.55,
             ease: "power3.out",
           });
           const yTo = gsap.quickTo(image, "y", {
-            duration: 0.45,
+            duration: 0.55,
             ease: "power3.out",
           });
           const rotateX = gsap.quickTo(image, "rotationX", {
-            duration: 0.45,
+            duration: 0.55,
             ease: "power3.out",
           });
           const rotateY = gsap.quickTo(image, "rotationY", {
-            duration: 0.45,
+            duration: 0.55,
             ease: "power3.out",
           });
           gsap.set(image, { transformPerspective: 500 });
           const reactions = {
-            duels: { rotation: -16, x: 4 },
-            manhunt: { rotationY: 35, rotation: 8, scale: 1.12 },
+            duels: { rotation: -9, x: 4 },
+            manhunt: { rotationY: 22, rotation: 5, scale: 1.08 },
             ffa: { y: -9, scale: 1.08 },
-            crystal: { y: -7, rotation: 9, scale: 1.12 },
+            crystal: { y: -8, rotation: 6, scale: 1.08 },
           };
           const gesture = gsap
             .timeline({
               paused: true,
-              defaults: { duration: 0.28, ease: "power3.out" },
+              defaults: { duration: 0.4, ease: "power3.out" },
             })
             .to(sprite, reactions[mode.id])
             .to(
@@ -102,7 +104,16 @@ function ModeCard({ mode }) {
       className="mode-card group flex h-full flex-col border border-line-light bg-black p-5"
       style={{ "--mode-color": COLORS[mode.tone] }}
     >
-      <div className="mode-stage relative flex h-28 items-center justify-center overflow-hidden border-b border-line">
+      <button
+        type="button"
+        onClick={() => {
+          details.current.open = !details.current.open;
+        }}
+        aria-label={"Explore " + mode.name}
+        aria-controls={"mode-" + mode.id}
+        aria-expanded={expanded}
+        className="mode-stage relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-line"
+      >
         <span className="mode-crosshair" aria-hidden="true" />
         <div ref={art} className="mode-art">
           <div data-mode-art>
@@ -111,7 +122,7 @@ function ModeCard({ mode }) {
             </span>
           </div>
         </div>
-      </div>
+      </button>
       <span
         className="mt-5 text-[0.68rem] font-semibold"
         style={{ color: COLORS[mode.tone] }}
@@ -124,7 +135,15 @@ function ModeCard({ mode }) {
       <p className="mt-3 flex-1 text-[0.87rem] leading-relaxed text-muted">
         {mode.description}
       </p>
-      <details className="mode-details mt-5 border-t border-line pt-3">
+      <details
+        ref={details}
+        id={"mode-" + mode.id}
+        onToggle={(event) => {
+          setExpanded(event.currentTarget.open);
+          ScrollTrigger.refresh();
+        }}
+        className="mode-details mt-5 border-t border-line pt-3"
+      >
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-xs font-semibold text-description">
           Explore this mode
           <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />

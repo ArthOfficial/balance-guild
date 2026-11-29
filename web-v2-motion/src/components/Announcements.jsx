@@ -162,13 +162,26 @@ export default function Announcements() {
                 className="aqua-half-border motion-surface group flex h-full flex-col"
               >
                 <div className="relative flex h-full flex-col overflow-hidden bg-black p-3.5">
-                  <div className="announcement-image aspect-video w-full shrink-0 overflow-hidden border border-line bg-black">
-                    <img
-                      src={post.image}
-                      alt={post.title}
-                      className="h-full w-full object-contain transition-transform duration-300 "
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(event) => toggleExpand(post.id, event)}
+                    aria-label={"Read " + post.title}
+                    aria-expanded={isExpanded}
+                    aria-controls={post.id + "-details"}
+                    tabIndex={isExpanded ? -1 : undefined}
+                    className="announcement-image block aspect-video w-full shrink-0 overflow-hidden border border-line bg-black"
+                  >
+                    <div className="announcement-art h-full w-full">
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <span className="announcement-open" aria-hidden="true">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </button>
 
                   <div className="flex flex-1 flex-col pt-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
