@@ -79,15 +79,26 @@ function ModeCard({ mode }) {
             yTo(0);
             rotateX(0);
             rotateY(0);
-            gesture.reverse();
+            if (!element.matches(":focus-within")) gesture.reverse();
+          };
+          const blur = (event) => {
+            if (
+              !element.contains(event.relatedTarget) &&
+              !element.matches(":hover")
+            )
+              gesture.reverse();
           };
           element.addEventListener("pointerenter", enter);
           element.addEventListener("pointermove", move);
           element.addEventListener("pointerleave", leave);
+          element.addEventListener("focusin", enter);
+          element.addEventListener("focusout", blur);
           return () => {
             element.removeEventListener("pointerenter", enter);
             element.removeEventListener("pointermove", move);
             element.removeEventListener("pointerleave", leave);
+            element.removeEventListener("focusin", enter);
+            element.removeEventListener("focusout", blur);
           };
         },
         card,
@@ -141,6 +152,9 @@ function ModeCard({ mode }) {
         onToggle={(event) => {
           setExpanded(event.currentTarget.open);
           ScrollTrigger.refresh();
+        }}
+        onTransitionEnd={(event) => {
+          if (event.propertyName === "block-size") ScrollTrigger.refresh();
         }}
         className="mode-details mt-5 border-t border-line pt-3"
       >

@@ -1,4 +1,5 @@
 import { useMotionSettings } from "./MotionSettings";
+import { useLenis } from "lenis/react";
 import { gsap, useGSAP } from "../motion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Lock, Menu, X } from "lucide-react";
@@ -15,6 +16,7 @@ const SECTIONS = [
 
 export default function Navbar() {
   const { motion, reduced } = useMotionSettings();
+  const lenis = useLenis();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("hero");
   const [hidden, setHidden] = useState(false);
@@ -175,12 +177,15 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                window.scrollTo({
-                  top: 0,
-                  behavior: reduced ? "instant" : "smooth",
-                })
-              }
+              onClick={() => {
+                if (lenis)
+                  lenis.scrollTo(0, { duration: 0.9, immediate: reduced });
+                else
+                  window.scrollTo({
+                    top: 0,
+                    behavior: reduced ? "instant" : "smooth",
+                  });
+              }}
               className="icon-button nav-back-top"
               data-hidden={active === "hero"}
               tabIndex={active === "hero" ? -1 : 0}
@@ -232,6 +237,7 @@ export default function Navbar() {
           id="mobile-navigation"
           aria-label="Mobile navigation"
           className="mobile-navigation md:hidden"
+          data-lenis-prevent
           hidden={!open}
           inert={!open}
         >

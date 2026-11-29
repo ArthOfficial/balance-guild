@@ -31,7 +31,7 @@ export default function MotionScene({ name, children }) {
                   ? {}
                   : {
                       end: "clamp(top 48%)",
-                      scrub: 0.65,
+                      scrub: 0.25,
                       fastScrollEnd: true,
                     }),
                 once: true,
@@ -55,7 +55,7 @@ export default function MotionScene({ name, children }) {
                       trigger: card,
                       start: "top bottom",
                       end: "bottom top",
-                      scrub: 0.8,
+                      scrub: 0.3,
                     },
                   },
                 );
@@ -142,7 +142,7 @@ export default function MotionScene({ name, children }) {
                     trigger: select(".join-track")[0],
                     start: "clamp(top 84%)",
                     end: "clamp(top 45%)",
-                    scrub: 0.7,
+                    scrub: 0.25,
                   },
                 },
               );

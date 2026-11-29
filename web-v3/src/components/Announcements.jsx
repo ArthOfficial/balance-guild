@@ -277,7 +277,10 @@ export default function Announcements() {
                         </button>
                       </div>
 
-                      <div className="mt-3.5 min-h-0 flex-1 overflow-y-auto pr-1">
+                      <div
+                        data-lenis-prevent
+                        className="mt-3.5 min-h-0 flex-1 overflow-y-auto pr-1"
+                      >
                         <h4 className="font-display text-[0.94rem] font-bold leading-snug text-white">
                           {post.title}
                         </h4>

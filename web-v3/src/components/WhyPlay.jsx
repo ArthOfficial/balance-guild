@@ -217,6 +217,7 @@ export default function WhyPlay({ theme = "white" }) {
         </div>
         <div
           ref={rail}
+          data-lenis-prevent
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={finishDrag}

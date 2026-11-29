@@ -79,7 +79,7 @@ export default function Hero({
               trigger: hero.current,
               start: "top top",
               end: "bottom top",
-              scrub: 0.9,
+              scrub: 0.25,
             },
           });
           if (conditions.fine) {

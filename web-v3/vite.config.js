@@ -20,9 +20,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: "127.0.0.1",
-    port: 4192,
+    port: 4193,
     strictPort: true,
     proxy: Object.fromEntries(pages.map((path) => [path, backend])),
   },
-  preview: { host: "127.0.0.1", port: 4192, strictPort: true },
+  preview: { host: "127.0.0.1", port: 4193, strictPort: true },
 });

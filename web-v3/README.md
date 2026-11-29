@@ -1,24 +1,21 @@
-# Balance Guild Web V2 motion copy
+# Balance Guild Web V3
 
-This is the separate animated copy of `../web-v2`.
+Separate copy of ../web-v2-motion, made before the Lenis refinement. COPY_ORIGIN.json records the source commit and the 69 files verified during copying. V2 remains available at port 4192.
 
 ## Run
 
-Install and run with the existing Node.js and pnpm executables.
+Install with pnpm install --store-dir F:/NARCOSTUFF-LAPTOP/pnpm-store, then run pnpm dev.
 
-```powershell
-pnpm install --store-dir F:/NARCOSTUFF-LAPTOP/pnpm-store
-pnpm dev
-```
+V3 runs at http://127.0.0.1:4193/. Public pages, staff tools and the API proxy to the existing Balance Guild backend on port 4188. Start that backend from the repository root with PORT=4188 and node server/local.mjs.
 
-The homepage runs at http://127.0.0.1:4192/. Its API and existing public/staff pages proxy to the Balance Guild backend at port 4188. Start the backend from the repository root with `$env:PORT='4188'` followed by `node server/local.mjs`.
-
-`pnpm build` produces the standalone homepage in `dist/`.
+pnpm build produces the homepage in dist/.
 
 ## Motion
 
-GSAP and @gsap/react own the timelines, scoped cleanup, responsive behavior, and scroll triggers. The full-motion hero assembles its pixel lettering, adds scenery depth, and crossfades the scene selected by the visitor. The four mode sprites have individual pointer reactions. Announcements use an in-card details transition with Escape handling and focus restoration. The feature rail supports touch, keyboard, and interruptible arrow controls. The joining sequence draws its path as it enters view.
+Lenis 1.3.29 and GSAP share one ticker. Wheel input eases into place while the scenery and section reveals follow actual scroll position with short catch-up. Anchors and Back to top use the same engine. Keyboard navigation interrupts inertia; touch scrolling and nested scrollers remain native. Mode artwork reacts to pointer and keyboard focus, and supported browsers animate native details opening and closing.
 
-A visible control switches between full and reduced motion. The initial setting follows the browser preference unless the visitor has saved a choice. The explicit preview query `?motion=full` or `?motion=reduced` selects a mode for that visit. Ambient pixels pause when the hero is offscreen or the tab is hidden.
+The Full motion / Reduced motion button controls both GSAP effects and wheel interpolation. Initial preference follows the browser unless a choice was saved. ?motion=full and ?motion=reduced select a mode for that visit. Lenis also honors the operating system's reduced-motion setting. Changing the preference preserves open content and the selected background scene.
 
-Use the production build, desktop and mobile preview, and keyboard paths when checking changes. The Impeccable frame captures sample CSS transitions. GSAP timelines also need real-time interaction checks because those captures do not scrub the JavaScript clock.
+## Verify
+
+Run the production build and check desktop, tablet and mobile layouts. Exercise wheel input, keyboard interruption, anchor navigation, back-to-top, announcement panel scrolling, feature-rail dragging, and repeated motion-preference changes. Impeccable CSS frame captures measure the conventional border and chevron feedback. They omit the intrinsic-size pseudo-element disclosure transition and do not scrub the Lenis or GSAP JavaScript clocks. Live browser checks verify functional behavior; intermediate disclosure paint and real-device frame pacing remain unverified.
