@@ -2,12 +2,12 @@ import { useMotionSettings } from "./MotionSettings";
 import { gsap, useGSAP } from "../motion";
 import { useEffect, useRef, useState } from "react";
 import { usePageIntro } from "./PageIntro";
-import { ArrowDown, Eye, EyeOff } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Eye, EyeOff, ShoppingBag } from "lucide-react";
 import cherryPeaks from "../assets/scenes/cherry-peaks.jpg";
 import jungleRiver from "../assets/scenes/jungle-river.jpg";
 import lushCave from "../assets/scenes/lush-cave.jpg";
 import taigaOutpost from "../assets/scenes/taiga-outpost.jpg";
-import { SERVER_ADDRESS } from "../data/guild";
+import { SERVER_ADDRESS, STORE_URL } from "../data/guild";
 import { PixelRule } from "./PixelSprites";
 import CopyButton from "./CopyButton";
 import PixelAtmosphere from "./PixelAtmosphere";
@@ -203,7 +203,7 @@ export default function Hero({
         className="hero-black pointer-events-none absolute inset-0 bg-black"
         data-active={blackOverlay}
       />
-      <PixelAtmosphere />
+      <PixelAtmosphere dense={blackOverlay} />
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-14 pb-16 text-center sm:px-8 lg:px-10">
         <div className="hero-title-group max-w-4xl">
           <h1
@@ -226,14 +226,15 @@ export default function Hero({
             Competitive Minecraft PvP Practice Network
           </p>
           <p className="mx-auto mt-4 max-w-[56ch] text-sm leading-relaxed text-muted sm:text-base">
-            BalancedGuild 4.0 is live — queue Duels, Crystal PvP, FFA &amp; RTP,
-            and Arcade modes with zero-delay totems, crystals, and spears.
+            BalancedGuild 4.0 is live — Duels, Custom Arcade, Guild Wars, FFA
+            &amp; RTP, and Crystal PvP built for 1.21+ Java with clean hit-reg
+            and zero pay-to-win.
           </p>
         </div>
         <div className="hero-connect mt-9 w-full max-w-[31rem]">
           <div className="corner-brackets border border-line-light bg-black/90 p-4 text-left sm:p-5">
             <div className="flex items-center justify-between gap-3 border-b border-line pb-3 text-xs">
-              <span className="text-muted">Java Edition · 4.0</span>
+              <span className="text-muted">Java 1.21+ · Balanced 4.0</span>
               <span
                 role="status"
                 className={`inline-flex items-center gap-2 tabular-nums ${probe.state === "online" ? "text-mint" : "text-sky"}`}
@@ -248,6 +249,31 @@ export default function Hero({
               </code>
               <CopyButton id="hero-copy" onCopyIp={onCopyIp} />
             </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <a
+              href="#modes"
+              className="inline-flex h-9 items-center gap-1.5 border border-line-light bg-black/85 px-3.5 font-semibold text-white transition-colors hover:border-white"
+            >
+              <span>Explore 4.0 Modes</span>
+            </a>
+            <a
+              href="#standards"
+              className="inline-flex h-9 items-center gap-1.5 border border-line bg-black/80 px-3.5 font-medium text-description transition-colors hover:border-white hover:text-white"
+            >
+              <span>Server Status</span>
+            </a>
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 border border-mint/45 bg-black/85 px-3.5 font-semibold text-mint transition-colors hover:border-mint"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cosmetics Store</span>
+              <ArrowUpRight className="h-3 w-3 opacity-80" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>

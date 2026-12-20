@@ -11,7 +11,13 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { DISCORD_URL, PRACTICE_STANDARDS, SERVER_ADDRESS } from "../data/guild";
+import {
+  DISCORD_URL,
+  PRACTICE_STANDARDS,
+  SERVER_ADDRESS,
+  SERVER_SINCE,
+  STORE_URL,
+} from "../data/guild";
 import { ArenaCoreSprite, DiscordMark, PixelRule } from "./PixelSprites";
 
 import StatusTag from "./StatusTag";
@@ -266,13 +272,13 @@ export default function ArenaOverview({
                         {probe.tps !== null ? "Live TPS" : "Target TPS"}
                       </span>
                       <span className="font-hud text-[0.62rem] text-mint">
-                        {probe.tps !== null ? probe.tps.toFixed(1) : "20.0"}
+                        {probe.tps !== null ? probe.tps.toFixed(1) : "19.9+"}
                       </span>
                     </div>
                     <p className="mt-1.5 text-lg font-bold leading-none text-mint">
                       {probe.tps !== null
                         ? `${probe.tps.toFixed(1)} TPS`
-                        : "20.0 TPS"}
+                        : "19.9+ TPS"}
                     </p>
                     <div
                       className="mt-2.5 flex h-2.5 items-end gap-1"
@@ -356,39 +362,57 @@ export default function ArenaOverview({
                   </div>
                   <div className="flex items-center justify-between gap-2 px-4 py-3">
                     <dt className="text-xs font-medium text-muted">
-                      Practice modes
+                      4.0 Lineup
                     </dt>
                     <dd className="text-xs font-semibold text-ink">
-                      4 queues · Duels, Crystal, FFA, Arcade
+                      Duels · Arcade · Guild Wars · FFA/RTP · Crystal
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2 px-4 py-3">
                     <dt className="text-xs font-medium text-muted">
-                      Client support
+                      Store Policy
                     </dt>
-                    <dd className="text-xs font-semibold text-ink">
-                      Java 1.21.2 – 1.21.11+
+                    <dd className="text-xs font-semibold text-mint">
+                      Cosmetics only · Zero P2W
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2 px-4 py-3">
                     <dt className="text-xs font-medium text-muted">
-                      Network proxy
+                      Client &amp; Release
                     </dt>
-                    <dd className="text-xs font-semibold text-description">
-                      {probe.version ?? "VeloFlame 4.0 Core"}
+                    <dd className="text-xs font-semibold text-ink">
+                      Java 1.21+ · Balanced 4.0 (Est. {SERVER_SINCE})
                     </dd>
                   </div>
+                  <div className="flex items-center justify-between gap-2 px-4 py-3">
+                    <dt className="text-xs font-medium text-muted">
+                      Network core
+                    </dt>
+                    <dd className="text-xs font-semibold text-description truncate">
+                      {probe.version ?? "Dhronee 1.21.11"}
+                    </dd>
+                  </div>
+                  {probe.motd && (
+                    <div className="flex items-center justify-between gap-2 px-4 py-3">
+                      <dt className="text-xs font-medium text-muted">MOTD</dt>
+                      <dd className="text-xs font-medium text-description truncate">
+                        {probe.motd}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-3 pt-1">
                 <a
-                  href="/status"
+                  href={STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`inline-flex h-10 items-center justify-center gap-1.5 border border-[#2b2b36] bg-black px-4 text-xs font-semibold text-white transition-colors hover:bg-lift ${
-                    isPurple ? "hover:border-[#b794ff]" : "hover:border-white"
+                    isPurple ? "hover:border-[#b794ff]" : "hover:border-mint"
                   }`}
                 >
-                  <span>Full status</span>
+                  <span>Cosmetics Store</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 text-mint"
                     aria-hidden="true"
