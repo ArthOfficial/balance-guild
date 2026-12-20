@@ -2,8 +2,8 @@ import { can, canAssign, capabilities, categories, roles, statuses } from './con
 import { accountPage, authLink, forum, home, layout, messagePage, newTopic, panel, publicView, signIn, topicView, vote } from './views.mjs';
 import { minecraftStatus } from './status.mjs';
 
-const titles = { '/status': 'Status', '/rules': 'Rules', '/staff': 'Staff' };
-const redirects = { '/about': '/', '/progress': '/status', '/standing': '/rules', '/members': '/forum', '/recruitment': '/staff', '/apply': '/#server-address' };
+const titles = { '/modes': 'Gamemodes', '/status': 'Status', '/rules': 'Rules', '/staff': 'Staff', '/about': 'About' };
+const redirects = { '/progress': '/status', '/standing': '/rules', '/members': '/forum', '/recruitment': '/staff', '/apply': '/#server-address' };
 const oneWeek = 7 * 24 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
 const hex = (bytes) => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');

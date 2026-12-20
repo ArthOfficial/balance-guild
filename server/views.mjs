@@ -1,4 +1,4 @@
-import { can, canAssign, categories, discord, gameModes, nav, roles, rules, serverAddress, staffTeams, statuses } from './content.mjs';
+import { aboutPillars, can, canAssign, categories, discord, gameModes, nav, roles, rules, serverAddress, staffLeaders, staffTeams, statuses, store, youtube } from './content.mjs';
 
 const shapes = {
   crest: '<path d="m12 2 8.5 5v10L12 22l-8.5-5V7L12 2Z"/><path d="M8 8h6l2 2-2 2H8m0-4v8h6l2-2-2-2"/>',
@@ -50,12 +50,12 @@ export function layout({ path, title, body, user, hosted, error, notice, auth = 
   <a class="skip" href="#main">Skip to content</a>
   <header class="top"><div class="wrap top-inner">${brand()}
   <button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Open navigation">${icon('menu')}</button>
-  <nav class="nav" id="main-nav" aria-label="Main navigation">${nav.map(([url, label]) => `<a href="${url}"${url === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
+  <nav class="nav" id="main-nav" aria-label="Main navigation">${nav.map(([url, label]) => `<a href="${url}"${url.startsWith('https://') ? ' target="_blank" rel="noopener"' : ''}${url === active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
   <a class="staff-link" href="/panel"${path.startsWith('/panel') ? ' aria-current="page"' : ''}>${icon('lock', 16)}<span>${panelLabel}</span></a>
   </div></header>
   <main id="main" tabindex="-1">${error ? `<div class="wrap flash error" role="alert">${e(error)}</div>` : ''}${notice ? `<div class="wrap flash" role="status">${e(notice)}</div>` : ''}${body}</main>
-  <footer class="footer"><div class="wrap footer-main">${brand()}<nav aria-label="Server resources"><a href="/status">Server status</a><a href="/rules">Rules</a><a href="/forum">Forum</a><a href="/vote">Vote</a></nav><a class="footer-discord" href="${discord}" target="_blank" rel="noopener">${icon('discord', 18)} Discord</a></div>
-  <div class="wrap footer-bottom"><span>Minecraft PvP practice · <code class="server-ip">${serverAddress}</code></span>${user ? `<span class="account">${hosted ? '<a href="/account">Profile</a><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : e(user.username) + form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
+  <footer class="footer"><div class="wrap footer-main">${brand()}<nav aria-label="Server resources"><a href="/modes">Gamemodes</a><a href="/status">Status</a><a href="/rules">Rules</a><a href="/staff">Staff</a><a href="/about">About</a><a href="${store}" target="_blank" rel="noopener">Store</a><a href="${youtube}" target="_blank" rel="noopener">YouTube</a><a href="/forum">Forum</a><a href="/vote">Vote</a></nav><a class="footer-discord" href="${discord}" target="_blank" rel="noopener">${icon('discord', 18)} Discord</a></div>
+  <div class="wrap footer-bottom"><span>Balanced Guild 4.0 · Est. 2022 · <code class="server-ip">${serverAddress}</code></span>${user ? `<span class="account">${hosted ? '<a href="/account">Profile</a><a href="/signout-with-chatgpt?return_to=/" target="_top">Sign out</a>' : e(user.username) + form('/logout', submit('Sign out', 'text'))}</span>` : ''}</div></footer>
   </body></html>`;
 }
 
@@ -78,28 +78,30 @@ export function home(status) {
           <div class="address"><code class="server-ip" id="server-address">${serverAddress}</code>${copyButton('Copy IP')}</div>
           <span class="copy-feedback" data-copy-feedback role="status"></span>
         </section>
-        <div class="actions hero-actions">${button('Join Discord', discord, 'outline', 'discord')}${button('Server status', '/status', 'quiet', 'pulse')}</div>
+        <div class="actions hero-actions">${button('Explore 4.0 Modes', '/modes', 'outline', 'swords')}${button('Cosmetics Store', store, 'outline', 'spark')}${button('Join Discord', discord, 'quiet', 'discord')}</div>
       </div>
     </div>
   </section>
   <div class="wrap hub">
     <section class="community" aria-labelledby="modes-title">
-      <div class="section-head"><h2 id="modes-title">Game modes</h2><p>Pick the fight you want to practice.</p></div>
-      <div class="mode-list">${gameModes.map(({sprite, name, description, tone}) => `<article class="mode tone-${tone}"><span class="mode-icon"><img src="/assets/mode-${sprite}.png" width="16" height="16" alt=""></span><div><h3>${name}</h3><p>${description}</p></div></article>`).join('')}</div>
+      <div class="section-head"><h2 id="modes-title">What's in Balanced 4.0</h2><p>Duels, Custom Arcade, Guild Wars, FFA &amp; RTP, and Crystal PvP — zero pay-to-win.</p></div>
+      <div class="mode-list">${gameModes.map(({sprite, name, command, description, tone}) => `<article class="mode tone-${tone}"><span class="mode-icon"><img src="/assets/mode-${sprite}.png" width="16" height="16" alt=""></span><div><h3>${name}</h3><p><code>${e(command)}</code> — ${description}</p></div></article>`).join('')}</div>
     </section>
-    <div class="server-strip"><div>${icon('pulse', 18)}<span>Built for consistent TPS during fights</span></div>${status && status.state !== 'unknown' ? `<a class="staff-update" href="/status">Staff update ${statusLabel(status.state)}</a>` : ''}</div>
+    <div class="server-strip"><div>${icon('pulse', 18)}<span>19.9+ TPS target · Cosmetics-only store, zero P2W · Est. 2022</span></div>${status && status.state !== 'unknown' ? `<a class="staff-update" href="/status">Staff update ${statusLabel(status.state)}</a>` : ''}</div>
   </div>`;
 }
 
 export function publicView(path, status) {
+  if (path === '/modes') return page('Balanced 4.0 Gamemodes', 'Everything in Balanced 4.0. Pick a mode or run the command in-game on balancedguild.com.', `<div class="mode-list">${gameModes.map(({sprite, name, command, description, tone}) => `<article class="mode tone-${tone}"><span class="mode-icon"><img src="/assets/mode-${sprite}.png" width="16" height="16" alt=""></span><div><h3>${name}</h3><p><code>${e(command)}</code></p><p>${description}</p></div></article>`).join('')}</div><div class="actions spaced">${button('Cosmetics Store (No P2W)', store, 'outline', 'spark')}${button('Server status', '/status', 'outline', 'pulse')}</div>`, 'swords');
+  if (path === '/about') return page('About BalancedGuild', 'BalancedGuild (Est. 2022) is a 1.21+ Java Minecraft PvP & Arcade server built around fair fights, clean arenas, and zero pay-to-win.', `<div class="card-grid">${aboutPillars.map(item => `<article class="card person"><h3>${e(item.title)}</h3><p>${e(item.detail)}</p></article>`).join('')}</div><div class="actions spaced">${button('Explore 4.0 Modes', '/modes', 'outline', 'swords')}${button('Cosmetics Store', store, 'outline', 'spark')}${button('Join Discord', discord, 'outline', 'discord')}</div>`, 'crest');
   if (path === '/status') return page('Server status', 'Check the Minecraft connection and see updates from the team.', `<div class="stack status-stack">
     <section class="card status-card" data-copy-group><div class="status-top"><span class="icon-box">${icon('server', 22)}</span><div><h2>Minecraft server</h2><code class="server-ip">${serverAddress}</code></div>${copyButton('Copy IP', 'outline')}</div><span class="copy-feedback" data-copy-feedback role="status"></span>
-      <dl class="connection-grid" data-connection><div><dt>Java connection</dt><dd data-probe-state role="status">Checking…</dd><noscript>Enable JavaScript to run the connection check.</noscript></div><div><dt>Players online</dt><dd data-probe-players>—</dd></div><div><dt>TPS</dt><dd>Not measured</dd></div></dl>
+      <dl class="connection-grid" data-connection><div><dt>Java connection</dt><dd data-probe-state role="status">Checking…</dd><noscript>Enable JavaScript to run the connection check.</noscript></div><div><dt>Players online</dt><dd data-probe-players>—</dd></div><div><dt>Target TPS</dt><dd>19.9+ TPS · Port 25565</dd></div></dl>
     </section>
     <section class="card status-card"><div class="status-top"><span class="icon-box">${icon('pulse', 22)}</span><div><h2>Staff updates</h2><p>${e(status?.note || 'No service update has been published yet.')}</p></div>${statusLabel(status?.state)}</div>${status ? `<p class="muted status-date">Updated ${date(status.updated)}</p>` : ''}</section>
     </div>`, 'pulse');
-  if (path === '/rules') return page('Server rules', 'These rules apply in-game, in the forum, and on Discord.', `<div class="card rule-list">${rules.map(({title, detail}, index) => `<details${index === 0 ? ' open' : ''}><summary>${title}<span aria-hidden="true"></span></summary><p>${detail}</p></details>`).join('')}</div><div class="actions spaced">${button('Contact staff on Discord', discord, 'outline', 'discord')}</div>`, 'rules');
-  if (path === '/staff') return page('Meet the staff', 'The teams that run Balance Guild and help players.', `<div class="card-grid">${staffTeams.map(team => `<article class="card person"><span class="icon-box">${icon(team.icon, 22)}</span><h3>${team.name}</h3><p>${team.description}</p><div class="role-list">${team.roles.map(role => badge(role, 'neutral')).join('')}</div></article>`).join('')}</div><div class="actions spaced">${button('Contact staff on Discord', discord, 'outline', 'discord')}${button('Staff panel', '/panel', 'outline', 'lock')}</div>`, 'users');
+  if (path === '/rules') return page('Server rules', 'Read once so you do not get muted or banned later. These rules apply in-game, in the forum, and on Discord.', `<div class="card rule-list">${rules.map(({title, detail}, index) => `<details${index === 0 ? ' open' : ''}><summary>${title}<span aria-hidden="true"></span></summary><p>${detail}</p></details>`).join('')}</div><div class="actions spaced">${button('Appeals on Discord', discord, 'outline', 'discord')}</div>`, 'rules');
+  if (path === '/staff') return page('Owner & Management', 'The owners, developers, and teams behind BalancedGuild.', `<div class="card-grid">${staffLeaders.map(leader => `<article class="card person"><span class="icon-box">${icon('crest', 22)}</span><h3>${e(leader.name)}</h3><p><strong>${e(leader.role)}</strong> · IGN: <code>${e(leader.ign)}</code></p><p>${e(leader.bio)}</p><div class="actions">${button(leader.linkLabel, leader.linkUrl, 'outline')}</div></article>`).join('')}</div><div class="card-grid spaced">${staffTeams.map(team => `<article class="card person"><span class="icon-box">${icon(team.icon, 22)}</span><h3>${team.name}</h3><p>${team.description}</p><div class="role-list">${team.roles.map(role => badge(role, 'neutral')).join('')}</div></article>`).join('')}</div><div class="actions spaced">${button('Support on Discord', discord, 'outline', 'discord')}${button('Staff panel', '/panel', 'outline', 'lock')}</div>`, 'users');
 }
 
 export function signIn(signup, next) {
