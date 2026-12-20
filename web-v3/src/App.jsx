@@ -4,6 +4,7 @@ import ArenaOverview from "./components/ArenaOverview";
 import CopyToast from "./components/CopyToast";
 import Footer from "./components/Footer";
 import GameModes from "./components/GameModes";
+import GuildExtras from "./components/GuildExtras";
 import Hero from "./components/Hero";
 import HowToJoin from "./components/HowToJoin";
 import Navbar from "./components/Navbar";
@@ -28,6 +29,7 @@ export default function App() {
     maxPlayers: null,
     tps: null,
     version: null,
+    motd: null,
     samplePlayers: [],
     updatedAt: null,
   });
@@ -143,6 +145,10 @@ export default function App() {
             version:
               typeof data.version?.name_clean === "string"
                 ? data.version.name_clean
+                : null,
+            motd:
+              typeof data.motd?.clean === "string"
+                ? data.motd.clean.replace(/\s+/g, " ").trim()
                 : null,
             samplePlayers,
             updatedAt: Date.now(),
@@ -279,6 +285,10 @@ export default function App() {
               refreshingProbe={refreshingProbe}
               theme={pageTheme}
             />
+          </MotionScene>
+          <SectionDivider />
+          <MotionScene name="extras">
+            <GuildExtras theme={pageTheme} />
           </MotionScene>
           <SectionDivider />
           <MotionScene name="join">

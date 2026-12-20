@@ -2,15 +2,17 @@ import { useMotionSettings } from "./MotionSettings";
 import { useLenis } from "lenis/react";
 import { gsap, useGSAP } from "../motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Lock, Menu, X } from "lucide-react";
-import { DISCORD_URL, NAV_LINKS } from "../data/guild";
+import { ArrowUp, Lock, Menu, ShoppingBag, X } from "lucide-react";
+import { DISCORD_URL, NAV_LINKS, STORE_URL } from "../data/guild";
 import { DiscordMark, GuildTreeSprite } from "./PixelSprites";
 
 const SECTIONS = [
   { id: "hero", label: "Top" },
   { id: "announcements", label: "News" },
   { id: "modes", label: "Modes" },
-  { id: "why-play", label: "Why us" },
+  { id: "standards", label: "Status" },
+  { id: "store", label: "Store" },
+  { id: "guild-info", label: "Rules" },
   { id: "how-to-join", label: "Join" },
 ];
 
@@ -165,7 +167,7 @@ export default function Navbar() {
           >
             {NAV_LINKS.map((item) => (
               <a
-                key={item.href}
+                key={`${item.href}-${item.label}`}
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className="nav-link"
@@ -194,6 +196,18 @@ export default function Navbar() {
             >
               <ArrowUp className="h-4 w-4" />
             </button>
+            <a
+              href={STORE_URL}
+              aria-label="Cosmetics Store"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-action hidden min-h-10 items-center gap-2 border border-mint/45 px-3 text-xs font-semibold text-mint hover:border-mint lg:inline-flex"
+            >
+              <span className="nav-action-content">
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span className="nav-action-label">Store</span>
+              </span>
+            </a>
             <a
               href={DISCORD_URL}
               aria-label="Discord"
@@ -244,7 +258,7 @@ export default function Navbar() {
           <div className="grid grid-cols-3 gap-2 border-t border-line p-4">
             {NAV_LINKS.map((item) => (
               <a
-                key={item.href}
+                key={`${item.href}-${item.label}`}
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className="nav-link flex min-h-11 justify-center border border-line"
@@ -253,17 +267,28 @@ export default function Navbar() {
               </a>
             ))}
           </div>
-          <a
-            href={DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nav-action nav-discord mx-4 mb-4 flex min-h-11 items-center justify-center text-sm font-semibold"
-          >
-            <span className="nav-action-content">
-              <DiscordMark className="h-4 w-4" />
-              <span className="nav-action-label">Join Discord</span>
-            </span>
-          </a>
+          <div className="mx-4 mb-4 grid grid-cols-2 gap-2">
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center justify-center gap-2 border border-mint/50 bg-black text-sm font-semibold text-mint"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>Store</span>
+            </a>
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nav-action nav-discord flex min-h-11 items-center justify-center text-sm font-semibold"
+            >
+              <span className="nav-action-content">
+                <DiscordMark className="h-4 w-4" />
+                <span className="nav-action-label">Discord</span>
+              </span>
+            </a>
+          </div>
         </nav>
       </header>
       <nav

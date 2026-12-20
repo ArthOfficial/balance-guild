@@ -1,12 +1,25 @@
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { DISCORD_URL, FOOTER_LINKS, SERVER_ADDRESS } from "../data/guild";
-import { DiscordMark, GuildTreeSprite, PixelRule } from "./PixelSprites";
+import { ArrowUpRight, Check, Copy, ShoppingBag } from "lucide-react";
+import {
+  DISCORD_URL,
+  FOOTER_LINKS,
+  SERVER_ADDRESS,
+  SERVER_SINCE,
+  STORE_URL,
+  YOUTUBE_URL,
+} from "../data/guild";
+import {
+  DiscordMark,
+  GuildTreeSprite,
+  PixelRule,
+  YouTubeMark,
+} from "./PixelSprites";
 
 const EXPLORE_LINKS = [
   { href: "#announcements", label: "Announcements" },
-  { href: "#modes", label: "Game Modes" },
-  { href: "#why-play", label: "Why Balance Guild" },
+  { href: "#modes", label: "Gamemodes" },
+  { href: "#store", label: "Cosmetics Store" },
+  { href: "#guild-info", label: "Rules & Staff" },
   { href: "#how-to-join", label: "How to Join" },
 ];
 
@@ -56,8 +69,9 @@ export default function Footer({ onCopyIp, theme = "white" }) {
             </div>
 
             <p className="mt-4 max-w-sm text-[0.86rem] leading-relaxed text-muted">
-              Zero-delay totems, crystal arenas, Season 01 Ranked Duels, FFA
-              &amp; RTP biomes, and weekend Guild Wars events.
+              Balanced 4.0 — New &amp; Classic Duels, Custom Arcade, Guild Wars,
+              FFA &amp; RTP, and zero-delay Crystal PvP. Cosmetics-only store,
+              Est. {SERVER_SINCE}.
             </p>
 
             <div className="mt-5 flex max-w-xs items-center justify-between gap-3 border border-[#22222c] bg-[#040406] px-3.5 py-2.5">
@@ -145,26 +159,49 @@ export default function Footer({ onCopyIp, theme = "white" }) {
               applications, and support tickets.
             </p>
 
-            <a
-              href={DISCORD_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full border border-[#727ef7]/50 bg-[#5865F2] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4752C4]"
-            >
-              <DiscordMark className="h-4 w-4 text-white" />
-              <span>Join Discord</span>
-              <ArrowUpRight
-                className="h-3.5 w-3.5 opacity-80"
-                aria-hidden="true"
-              />
-            </a>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#727ef7]/50 bg-[#5865F2] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4752C4]"
+              >
+                <DiscordMark className="h-4 w-4 text-white" />
+                <span>Discord</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 opacity-80"
+                  aria-hidden="true"
+                />
+              </a>
+              <a
+                href={STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 border border-mint/50 bg-[#050f09] px-3.5 text-xs font-semibold text-mint transition-colors hover:border-mint"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Store</span>
+              </a>
+              <a
+                href={YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 border border-line-light bg-black px-3.5 text-xs font-semibold text-description transition-colors hover:border-white hover:text-white"
+              >
+                <YouTubeMark className="h-3.5 w-3.5" />
+                <span>YouTube</span>
+              </a>
+            </div>
 
             <div className="mt-4 flex flex-wrap gap-2 text-[0.72rem] text-muted">
               <span className="border border-line bg-[#040406] px-2 py-0.5">
-                Java 1.21.2 – 1.21.11+
+                Java 1.21+
               </span>
               <span className="border border-line bg-[#040406] px-2 py-0.5">
-                1.9+ Combat
+                No Pay-to-Win
+              </span>
+              <span className="border border-line bg-[#040406] px-2 py-0.5">
+                Est. {SERVER_SINCE}
               </span>
             </div>
           </div>
@@ -174,11 +211,12 @@ export default function Footer({ onCopyIp, theme = "white" }) {
 
         <div className="flex flex-col justify-between gap-3 py-6 pb-16 text-xs text-muted sm:flex-row sm:items-center sm:pb-6 sm:pr-44 2xl:pr-0">
           <p>
-            &copy; {new Date().getFullYear()} Balance Guild. Not affiliated with
-            Mojang AB or Microsoft.
+            &copy; {new Date().getFullYear()} Balanced Guild 4.0 ·{" "}
+            {SERVER_ADDRESS} · Est. {SERVER_SINCE}. Not affiliated with Mojang
+            AB or Microsoft.
           </p>
           <p className="font-medium text-description">
-            Duels · Crystal PvP · FFA &amp; RTP · 4.0 Arcade
+            Duels · Custom Arcade · Guild Wars · FFA &amp; RTP · Crystal PvP
           </p>
         </div>
       </div>
