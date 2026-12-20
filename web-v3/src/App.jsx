@@ -1,18 +1,42 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLenis } from "lenis/react";
 import Announcements from "./components/Announcements";
 import ArenaOverview from "./components/ArenaOverview";
 import CopyToast from "./components/CopyToast";
 import Footer from "./components/Footer";
 import GameModes from "./components/GameModes";
-import GuildExtras from "./components/GuildExtras";
 import Hero from "./components/Hero";
 import HowToJoin from "./components/HowToJoin";
 import Navbar from "./components/Navbar";
 import SectionDivider from "./components/SectionDivider";
+import {
+  AboutPage,
+  GamemodesPage,
+  RulesPage,
+  StaffPage,
+  StatusPage,
+  StorePage,
+} from "./components/SubPages";
 import ThemeToggle from "./components/ThemeToggle";
 import WhyPlay from "./components/WhyPlay";
 import MotionScene from "./components/MotionScene";
 import { SERVER_ADDRESS } from "./data/guild";
+
+const PAGE_TITLES = {
+  "/": "Balance Guild 4.0 | Minecraft PvP Practice",
+  "/gamemodes": "Gamemodes | Balanced 4.0",
+  "/status": "Server Status | Balance Guild",
+  "/rules": "Rules | Balance Guild",
+  "/staff": "Staff | Balance Guild",
+  "/about": "About | Balance Guild",
+  "/store": "Cosmetics Store | Balance Guild",
+};
+
+function normalizePath(pathname) {
+  const clean = (pathname || "/").replace(/\/+$/, "") || "/";
+  if (clean === "/modes") return "/gamemodes";
+  return Object.hasOwn(PAGE_TITLES, clean) ? clean : "/";
+}
 
 const STATUS_LABELS = {
   online: "Online",
@@ -21,6 +45,38 @@ const STATUS_LABELS = {
 };
 
 export default function App() {
+  const lenis = useLenis();
+  const [currentPath, setCurrentPath] = useState(() =>
+    typeof window !== "undefined" ? normalizePath(window.location.pathname) : "/",
+  );
+
+  const navigate = useCallback(
+    (to) => {
+      const target = normalizePath(to);
+      if (window.location.pathname !== target) {
+        window.history.pushState({}, "", target);
+      }
+      setCurrentPath(target);
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+    },
+    [lenis],
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [lenis]);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentPath] ?? PAGE_TITLES["/"];
+  }, [currentPath]);
+
   const [probe, setProbe] = useState({
     state: "checking",
     label: "Checking…",
@@ -255,49 +311,91 @@ export default function App() {
           Skip to content
         </a>
 
-        <Navbar transparent={!blackOverlay} theme={pageTheme} />
+        <Navbar
+          transparent={!blackOverlay}
+          theme={pageTheme}
+          currentPath={currentPath}
+          onNavigate={navigate}
+        />
 
         <main id="main" tabIndex={-1}>
-          <Hero
-            probe={probe}
-            onCopyIp={handleCopyIp}
-            blackOverlay={blackOverlay}
-            onToggleOverlay={() => setBlackOverlay((prev) => !prev)}
-          />
-          <SectionDivider />
-          <MotionScene name="news">
-            <Announcements />
-          </MotionScene>
-          <SectionDivider />
-          <MotionScene name="modes">
-            <GameModes />
-          </MotionScene>
-          <SectionDivider />
-          <MotionScene name="reasons">
-            <WhyPlay theme={pageTheme} />
-          </MotionScene>
-          <SectionDivider />
-          <MotionScene name="standards">
-            <ArenaOverview
+          {currentPath === "/" && (
+            <>
+              <Hero
+                probe={probe}
+                onCopyIp={handleCopyIp}
+                blackOverlay={blackOverlay}
+                onToggleOverlay={() => setBlackOverlay((prev) => !prev)}
+                onNavigate={navigate}
+              />
+              <SectionDivider />
+              <MotionScene name="news">
+                <Announcements />
+              </MotionScene>
+              <SectionDivider />
+              <MotionScene name="modes">
+                <GameModes onNavigate={navigate} />
+              </MotionScene>
+              <SectionDivider />
+              <MotionScene name="reasons">
+                <WhyPlay theme={pageTheme} />
+              </MotionScene>
+              <SectionDivider />
+              <MotionScene name="standards">
+                <ArenaOverview
+                  probe={probe}
+                  onCopyIp={handleCopyIp}
+                  onRefreshProbe={refreshProbe}
+                  refreshingProbe={refreshingProbe}
+                  theme={pageTheme}
+                  onNavigate={navigate}
+                />
+              </MotionScene>
+              <SectionDivider />
+              <MotionScene name="join">
+                <HowToJoin onCopyIp={handleCopyIp} theme={pageTheme} />
+              </MotionScene>
+            </>
+          )}
+
+          {currentPath === "/gamemodes" && (
+            <GamemodesPage onNavigate={navigate} />
+          )}
+
+          {currentPath === "/status" && (
+            <StatusPage
               probe={probe}
               onCopyIp={handleCopyIp}
               onRefreshProbe={refreshProbe}
               refreshingProbe={refreshingProbe}
               theme={pageTheme}
+              onNavigate={navigate}
             />
-          </MotionScene>
-          <SectionDivider />
-          <MotionScene name="extras">
-            <GuildExtras theme={pageTheme} />
-          </MotionScene>
-          <SectionDivider />
-          <MotionScene name="join">
-            <HowToJoin onCopyIp={handleCopyIp} theme={pageTheme} />
-          </MotionScene>
+          )}
+
+          {currentPath === "/rules" && (
+            <RulesPage theme={pageTheme} onNavigate={navigate} />
+          )}
+
+          {currentPath === "/staff" && (
+            <StaffPage theme={pageTheme} onNavigate={navigate} />
+          )}
+
+          {currentPath === "/about" && (
+            <AboutPage theme={pageTheme} onNavigate={navigate} />
+          )}
+
+          {currentPath === "/store" && (
+            <StorePage theme={pageTheme} onNavigate={navigate} />
+          )}
         </main>
 
         <MotionScene name="footer">
-          <Footer onCopyIp={handleCopyIp} theme={pageTheme} />
+          <Footer
+            onCopyIp={handleCopyIp}
+            theme={pageTheme}
+            onNavigate={navigate}
+          />
         </MotionScene>
 
         <CopyToast

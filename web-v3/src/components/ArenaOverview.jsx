@@ -36,6 +36,8 @@ export default function ArenaOverview({
   onRefreshProbe,
   refreshingProbe = false,
   theme = "white",
+  standalone = false,
+  onNavigate,
 }) {
   const [copied, setCopied] = useState(false);
   const isOnline = probe.state === "online";
@@ -80,50 +82,60 @@ export default function ArenaOverview({
     <section
       id="standards"
       aria-labelledby="standards-heading"
-      className="bg-ground py-16 lg:py-20"
+      className={standalone ? "bg-ground py-12 lg:py-16" : "bg-ground py-16 lg:py-20"}
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="flex min-w-0 items-start gap-4 sm:items-center">
-            <span
-              className={`flex h-13 w-13 shrink-0 items-center justify-center border border-[#252531] border-l-2 bg-black ${
-                isPurple ? "border-l-[#b794ff]" : "border-l-white"
-              }`}
-            >
-              <ArenaCoreSprite className="h-9 w-9" />
-            </span>
-            <div className="min-w-0">
-              <h2
-                id="standards-heading"
-                className="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl"
+        {!standalone && (
+          <>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="flex min-w-0 items-start gap-4 sm:items-center">
+                <span
+                  className={`flex h-13 w-13 shrink-0 items-center justify-center border border-[#252531] border-l-2 bg-black ${
+                    isPurple ? "border-l-[#b794ff]" : "border-l-white"
+                  }`}
+                >
+                  <ArenaCoreSprite className="h-9 w-9" />
+                </span>
+                <div className="min-w-0">
+                  <h2
+                    id="standards-heading"
+                    className="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl"
+                  >
+                    Built for consistent fights
+                  </h2>
+                  <p className="mt-1.5 max-w-xl text-[0.92rem] text-muted">
+                    Every arena prioritizes predictable server ticks, balanced
+                    kits, and clear moderation so matches reflect skill alone.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="/status"
+                onClick={(event) => {
+                  if (onNavigate && !event.metaKey && !event.ctrlKey) {
+                    event.preventDefault();
+                    onNavigate("/status");
+                  }
+                }}
+                className={`inline-flex h-10 w-fit shrink-0 whitespace-nowrap items-center border border-line-light bg-black text-xs font-semibold text-ink transition-colors hover:bg-lift ${
+                  isPurple ? "hover:border-[#b794ff]" : "hover:border-white"
+                }`}
               >
-                Built for consistent fights
-              </h2>
-              <p className="mt-1.5 max-w-xl text-[0.92rem] text-muted">
-                Every arena prioritizes predictable server ticks, balanced kits,
-                and clear moderation so matches reflect skill alone.
-              </p>
+                <span className="px-3.5">Status page</span>
+                <span
+                  className={`flex h-full w-9 items-center justify-center border-l border-line-light ${
+                    isPurple ? "text-[#b794ff]" : "text-white"
+                  }`}
+                >
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
             </div>
-          </div>
 
-          <a
-            href="/status"
-            className={`inline-flex h-10 w-fit shrink-0 whitespace-nowrap items-center border border-line-light bg-black text-xs font-semibold text-ink transition-colors hover:bg-lift ${
-              isPurple ? "hover:border-[#b794ff]" : "hover:border-white"
-            }`}
-          >
-            <span className="px-3.5">Status page</span>
-            <span
-              className={`flex h-full w-9 items-center justify-center border-l border-line-light ${
-                isPurple ? "text-[#b794ff]" : "text-white"
-              }`}
-            >
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          </a>
-        </div>
-
-        <PixelRule className="mt-6 mb-8" />
+            <PixelRule className="mt-6 mb-8" />
+          </>
+        )}
 
         <div className="grid items-stretch gap-6 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-4 lg:col-span-7">
@@ -405,9 +417,15 @@ export default function ArenaOverview({
 
               <div className="mt-5 grid grid-cols-2 gap-3 pt-1">
                 <a
-                  href={STORE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={standalone ? STORE_URL : "/store"}
+                  target={standalone ? "_blank" : undefined}
+                  rel={standalone ? "noopener noreferrer" : undefined}
+                  onClick={(event) => {
+                    if (!standalone && onNavigate && !event.metaKey && !event.ctrlKey) {
+                      event.preventDefault();
+                      onNavigate("/store");
+                    }
+                  }}
                   className={`inline-flex h-10 items-center justify-center gap-1.5 border border-[#2b2b36] bg-black px-4 text-xs font-semibold text-white transition-colors hover:bg-lift ${
                     isPurple ? "hover:border-[#b794ff]" : "hover:border-mint"
                   }`}

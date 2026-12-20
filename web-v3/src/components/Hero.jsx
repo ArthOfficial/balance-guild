@@ -2,12 +2,12 @@ import { useMotionSettings } from "./MotionSettings";
 import { gsap, useGSAP } from "../motion";
 import { useEffect, useRef, useState } from "react";
 import { usePageIntro } from "./PageIntro";
-import { ArrowDown, ArrowUpRight, Eye, EyeOff, ShoppingBag } from "lucide-react";
+import { ArrowDown, Eye, EyeOff, ShoppingBag } from "lucide-react";
 import cherryPeaks from "../assets/scenes/cherry-peaks.jpg";
 import jungleRiver from "../assets/scenes/jungle-river.jpg";
 import lushCave from "../assets/scenes/lush-cave.jpg";
 import taigaOutpost from "../assets/scenes/taiga-outpost.jpg";
-import { SERVER_ADDRESS, STORE_URL } from "../data/guild";
+import { SERVER_ADDRESS } from "../data/guild";
 import { PixelRule } from "./PixelSprites";
 import CopyButton from "./CopyButton";
 import PixelAtmosphere from "./PixelAtmosphere";
@@ -24,6 +24,7 @@ export default function Hero({
   onCopyIp,
   blackOverlay,
   onToggleOverlay,
+  onNavigate,
 }) {
   const { motion, reduced } = useMotionSettings();
   const { ready } = usePageIntro();
@@ -253,26 +254,41 @@ export default function Hero({
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
             <a
-              href="#modes"
+              href="/gamemodes"
+              onClick={(event) => {
+                if (onNavigate && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault();
+                  onNavigate("/gamemodes");
+                }
+              }}
               className="inline-flex h-9 items-center gap-1.5 border border-line-light bg-black/85 px-3.5 font-semibold text-white transition-colors hover:border-white"
             >
               <span>Explore 4.0 Modes</span>
             </a>
             <a
-              href="#standards"
+              href="/status"
+              onClick={(event) => {
+                if (onNavigate && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault();
+                  onNavigate("/status");
+                }
+              }}
               className="inline-flex h-9 items-center gap-1.5 border border-line bg-black/80 px-3.5 font-medium text-description transition-colors hover:border-white hover:text-white"
             >
               <span>Server Status</span>
             </a>
             <a
-              href={STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/store"
+              onClick={(event) => {
+                if (onNavigate && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault();
+                  onNavigate("/store");
+                }
+              }}
               className="inline-flex h-9 items-center gap-1.5 border border-mint/45 bg-black/85 px-3.5 font-semibold text-mint transition-colors hover:border-mint"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Cosmetics Store</span>
-              <ArrowUpRight className="h-3 w-3 opacity-80" aria-hidden="true" />
             </a>
           </div>
         </div>

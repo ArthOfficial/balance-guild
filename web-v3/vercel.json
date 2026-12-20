@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/gamemodes", "destination": "/index.html" },
+    { "source": "/modes", "destination": "/index.html" },
+    { "source": "/status", "destination": "/index.html" },
+    { "source": "/rules", "destination": "/index.html" },
+    { "source": "/staff", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/store", "destination": "/index.html" }
+  ]
+}
