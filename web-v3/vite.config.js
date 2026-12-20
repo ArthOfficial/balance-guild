@@ -5,16 +5,12 @@ import tailwindcss from "@tailwindcss/vite";
 const backend = "http://127.0.0.1:4188";
 const pages = [
   "/api",
-  "/status",
-  "/rules",
-  "/staff",
   "/forum",
   "/vote",
   "/panel",
   "/login",
   "/logout",
   "/apply",
-  "/assets",
 ];
 export default defineConfig({
   plugins: [react(), tailwindcss()],

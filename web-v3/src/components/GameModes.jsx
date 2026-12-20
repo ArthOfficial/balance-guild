@@ -233,76 +233,91 @@ function ModeCard({ mode }) {
   );
 }
 
-export default function GameModes() {
+export default function GameModes({ standalone = false, onNavigate }) {
   const [activeFilter, setActiveFilter] = useState("all");
 
   const visibleModes =
-    activeFilter === "all"
+    !standalone || activeFilter === "all"
       ? GAME_MODES
       : GAME_MODES.filter((mode) => mode.id === activeFilter);
 
-  const showDuelsKits = activeFilter === "all" || activeFilter === "duels";
-  const showArcadeGames = activeFilter === "all" || activeFilter === "manhunt";
+  const showDuelsKits =
+    standalone && (activeFilter === "all" || activeFilter === "duels");
+  const showArcadeGames =
+    standalone && (activeFilter === "all" || activeFilter === "manhunt");
 
   return (
     <section
       id="modes"
       aria-labelledby="modes-heading"
-      className="bg-ground py-16 lg:py-20"
+      className={standalone ? "bg-ground py-12 lg:py-16" : "bg-ground py-16 lg:py-20"}
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="flex items-center gap-4">
-            <img
-              src={gamemodesEmblem}
-              alt=""
-              className="pixel-art h-12 w-12 object-contain"
-            />
-            <div>
-              <h2
-                id="modes-heading"
-                className="font-display text-2xl font-bold text-white sm:text-3xl"
-              >
-                What&apos;s in Balanced 4.0
-              </h2>
-              <p className="mt-2 text-sm text-muted">
-                Pick a mode or run the command in-game — Duels, Custom Arcade,
-                Guild Wars, FFA &amp; RTP, and Crystal PvP.
-              </p>
+        {!standalone && (
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="flex items-center gap-4">
+              <img
+                src={gamemodesEmblem}
+                alt=""
+                className="pixel-art h-12 w-12 object-contain"
+              />
+              <div>
+                <h2
+                  id="modes-heading"
+                  className="font-display text-2xl font-bold text-white sm:text-3xl"
+                >
+                  What&apos;s in Balanced 4.0
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                  Duels, Custom Arcade, Guild Wars, FFA &amp; RTP, and Crystal
+                  PvP — click View All Modes for kits &amp; minigames.
+                </p>
+              </div>
             </div>
+            <a
+              href="/gamemodes"
+              onClick={(event) => {
+                if (onNavigate && !event.metaKey && !event.ctrlKey) {
+                  event.preventDefault();
+                  onNavigate("/gamemodes");
+                }
+              }}
+              className="section-link"
+            >
+              View all modes &amp; kits
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
-          <a href="#how-to-join" className="section-link">
-            Join an arena
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
+        )}
 
-        {/* Mode Filter Bar */}
-        <div
-          role="tablist"
-          aria-label="Filter Balanced 4.0 gamemodes"
-          className="mt-6 flex flex-wrap items-center gap-2"
-        >
-          {FILTER_TABS.map((tab) => {
-            const selected = activeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveFilter(tab.id)}
-                className={`border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                  selected
-                    ? "border-[var(--page-accent)] bg-lift text-white"
-                    : "border-line-light bg-black text-muted hover:border-white/50 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Mode Filter Bar (full Gamemodes page only) */}
+        {standalone && (
+          <div
+            role="tablist"
+            aria-label="Filter Balanced 4.0 gamemodes"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {FILTER_TABS.map((tab) => {
+              const selected = activeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveFilter(tab.id)}
+                  className={`border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    selected
+                      ? "border-[var(--page-accent)] bg-lift text-white"
+                      : "border-line-light bg-black text-muted hover:border-white/50 hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <PixelRule className="mt-6 mb-8" />
 

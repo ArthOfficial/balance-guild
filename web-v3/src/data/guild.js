@@ -12,14 +12,41 @@ export const YOUTUBE_URL = "https://youtube.com/@balancedguild";
 export const TRAILER_URL = "https://youtu.be/Nj3ar4R_mPY";
 
 export const NAV_LINKS = [
-  { href: "#hero", label: "Home", active: true },
-  { href: "#modes", label: "Gamemodes" },
-  { href: "#standards", label: "Status" },
-  { href: "#store", label: "Store" },
-  { href: "#guild-info", label: "Rules" },
-  { href: "#guild-info", label: "Staff" },
-  { href: "/forum", label: "Forum" },
-  { href: "/vote", label: "Vote" },
+  { href: "/", label: "Home" },
+  { href: "/gamemodes", label: "Gamemodes" },
+  { href: "/status", label: "Status" },
+  { href: "/rules", label: "Rules" },
+];
+
+export const MORE_NAV_LINKS = [
+  {
+    href: "/staff",
+    label: "Staff",
+    desc: "Owners, devs & management",
+  },
+  {
+    href: "/about",
+    label: "About",
+    desc: "Since 2022 & what we stick to",
+  },
+  {
+    href: "/forum",
+    label: "Forum",
+    desc: "Guild discussions & PvP feedback",
+    hardNav: true,
+  },
+  {
+    href: "/vote",
+    label: "Vote",
+    desc: "Community polls & /vote keys",
+    hardNav: true,
+  },
+  {
+    href: YOUTUBE_URL,
+    label: "YouTube",
+    desc: "4.0 trailers & highlights",
+    external: true,
+  },
 ];
 
 export const ANNOUNCEMENT_POSTS = [
@@ -299,6 +326,27 @@ export const STAFF_MEMBERS = [
   },
 ];
 
+export const STAFF_TEAMS = [
+  {
+    name: "Leadership",
+    roles: ["Owner", "Admin", "Manager"],
+    description:
+      "Oversees server operations, staff roles, and community decisions.",
+  },
+  {
+    name: "Moderation",
+    roles: ["Community Lead", "Senior Moderator", "Moderator", "Helper"],
+    description:
+      "Supports players, handles reports, and reviews Discord ban appeals.",
+  },
+  {
+    name: "Development",
+    roles: ["Developer"],
+    description:
+      "Maintains 19.9+ TPS infrastructure and builds custom Balanced 4.0 modes.",
+  },
+];
+
 export const ABOUT_INFO = {
   since: "Since 2022",
   summary:
@@ -355,9 +403,11 @@ export const JOIN_STEPS = [
 ];
 
 export const FOOTER_LINKS = [
+  { href: "/gamemodes", label: "Gamemodes" },
   { href: "/status", label: "Server status" },
   { href: "/rules", label: "Rules" },
   { href: "/staff", label: "Staff" },
-  { href: "/forum", label: "Forum" },
-  { href: "/vote", label: "Vote" },
+  { href: "/about", label: "About" },
+  { href: "/forum", label: "Forum", hardNav: true },
+  { href: "/vote", label: "Vote", hardNav: true },
 ];

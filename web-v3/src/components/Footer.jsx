@@ -5,7 +5,6 @@ import {
   FOOTER_LINKS,
   SERVER_ADDRESS,
   SERVER_SINCE,
-  STORE_URL,
   YOUTUBE_URL,
 } from "../data/guild";
 import {
@@ -16,16 +15,22 @@ import {
 } from "./PixelSprites";
 
 const EXPLORE_LINKS = [
-  { href: "#announcements", label: "Announcements" },
-  { href: "#modes", label: "Gamemodes" },
-  { href: "#store", label: "Cosmetics Store" },
-  { href: "#guild-info", label: "Rules & Staff" },
-  { href: "#how-to-join", label: "How to Join" },
+  { href: "/", label: "Home" },
+  { href: "/gamemodes", label: "Gamemodes" },
+  { href: "/store", label: "Cosmetics Store" },
+  { href: "/rules", label: "Rules" },
+  { href: "/staff", label: "Staff" },
 ];
 
-export default function Footer({ onCopyIp, theme = "white" }) {
+export default function Footer({ onCopyIp, theme = "white", onNavigate }) {
   const [copied, setCopied] = useState(false);
   const isPurple = theme === "purple";
+
+  const handleLink = (event, link) => {
+    if (link.hardNav || !onNavigate || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    onNavigate(link.href);
+  };
 
   const handleCopy = async () => {
     if (!onCopyIp) return;
@@ -119,6 +124,7 @@ export default function Footer({ onCopyIp, theme = "white" }) {
                 <li key={item.href}>
                   <a
                     href={item.href}
+                    onClick={(event) => handleLink(event, item)}
                     className={`text-sm font-medium text-description transition-colors ${
                       isPurple ? "hover:text-[#d8c4ff]" : "hover:text-white"
                     }`}
@@ -139,6 +145,7 @@ export default function Footer({ onCopyIp, theme = "white" }) {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={(event) => handleLink(event, link)}
                     className={`text-sm font-medium text-description transition-colors ${
                       isPurple ? "hover:text-[#d8c4ff]" : "hover:text-white"
                     }`}
@@ -174,9 +181,8 @@ export default function Footer({ onCopyIp, theme = "white" }) {
                 />
               </a>
               <a
-                href={STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/store"
+                onClick={(event) => handleLink(event, { href: "/store" })}
                 className="inline-flex h-10 items-center gap-2 border border-mint/50 bg-[#050f09] px-3.5 text-xs font-semibold text-mint transition-colors hover:border-mint"
               >
                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
