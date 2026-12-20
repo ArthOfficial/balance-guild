@@ -1,57 +1,26 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useLayoutEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 const MotionSettings = createContext(null);
 
 function readPreference() {
+  if (typeof window === "undefined") return "full";
   const requested = new URLSearchParams(window.location.search).get("motion");
-  if (requested === "full" || requested === "reduced") return requested;
-  try {
-    const saved = window.localStorage.getItem("guild-motion");
-    if (saved === "full" || saved === "reduced") return saved;
-  } catch {
-    /* Storage can be unavailable in private browsing. */
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? "reduced"
-    : "full";
+  if (requested === "reduced") return "reduced";
+  return "full";
 }
 
 export function MotionSettingsProvider({ children }) {
   const [motion, setMotion] = useState(readPreference);
+
   useLayoutEffect(() => {
     document.documentElement.dataset.motion = motion;
   }, [motion]);
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      let saved = null;
-      try {
-        saved = window.localStorage.getItem("guild-motion");
-      } catch {
-        /* Use the browser preference. */
-      }
-      if (!saved && !new URLSearchParams(window.location.search).has("motion"))
-        setMotion(preference.matches ? "reduced" : "full");
-    };
-    preference.addEventListener("change", sync);
-    return () => preference.removeEventListener("change", sync);
-  }, []);
+
   const change = () => {
-    const next = motion === "full" ? "reduced" : "full";
-    setMotion(next);
-    try {
-      window.localStorage.setItem("guild-motion", next);
-    } catch {
-      /* The control also works without storage. */
-    }
+    setMotion((prev) => (prev === "full" ? "reduced" : "full"));
   };
+
   return (
     <MotionSettings.Provider value={{ motion, reduced: motion === "reduced" }}>
       {children}

@@ -212,7 +212,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
         className="guild-nav sticky top-0 z-40 border-b border-line bg-black/95"
       >
         <div ref={progress} className="reading-progress" aria-hidden="true" />
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10">
           <a
             href="/"
             onClick={(event) => {
@@ -223,7 +223,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
                 handleLinkClick(event, { href: "/" });
               }
             }}
-            className="nav-brand flex items-center gap-2.5 text-white"
+            className="nav-brand flex items-center gap-2.5 justify-self-start text-white"
             aria-label="Balance Guild home"
           >
             <GuildTreeSprite className="h-7 w-7" />
@@ -232,9 +232,9 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
             </span>
           </a>
 
-          {/* Clean v2-motion style top navigation: Home · Gamemodes · Status · Rules · More ▾ */}
+          {/* Centered Navigation: Home · Gamemodes · Status · Rules · More ▾ */}
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center justify-center gap-1 justify-self-center md:flex"
             aria-label="Main navigation"
           >
             {NAV_LINKS.map((item) => (
@@ -315,7 +315,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
           </nav>
 
           {/* Right Actions: Back-to-Top + Store Button + Discord + Staff Panel */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 justify-self-end">
             <button
               type="button"
               onClick={scrollToTop}
@@ -333,7 +333,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
               onClick={(event) => handleLinkClick(event, { href: "/store" })}
               aria-label="Store"
               aria-current={currentPath === "/store" ? "page" : undefined}
-              className="nav-action hidden min-h-10 items-center gap-2 border border-mint/55 bg-[#05110a] px-3.5 text-xs font-semibold text-mint hover:border-mint md:inline-flex"
+              className="nav-action hidden min-h-10 items-center gap-1.5 border border-mint/55 bg-[#05110a] px-3 text-xs font-semibold text-mint hover:border-mint md:inline-flex"
             >
               <span className="nav-action-content">
                 <ShoppingBag className="h-3.5 w-3.5" />
@@ -346,7 +346,7 @@ export default function Navbar({ currentPath = "/", onNavigate }) {
               aria-label="Discord"
               target="_blank"
               rel="noopener noreferrer"
-              className="nav-action nav-discord hidden min-h-10 items-center gap-2 px-3.5 text-xs font-semibold md:inline-flex"
+              className="nav-action nav-discord hidden min-h-10 items-center gap-1.5 px-3 text-xs font-semibold md:inline-flex"
             >
               <span className="nav-action-content">
                 <DiscordMark className="h-4 w-4" />
